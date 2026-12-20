@@ -8,9 +8,9 @@ use isle_core::agents::clip;
 /// At most this many are kept, the newest; Windows keeps the rest in its own list.
 pub const KEPT: usize = 50;
 
-const DAYS: [&str; 7] = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const DAYS: [&str; 7] = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 const MONTHS: [&str; 12] = [
-    "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    "jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez",
 ];
 
 /// A notification's own button, as far as Isle can press it for the user: one that opens `link`, or (no link) one

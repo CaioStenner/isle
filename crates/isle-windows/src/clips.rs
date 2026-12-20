@@ -163,9 +163,9 @@ pub const MAX_CARDS: usize = 30;
 /// "now", "5m", "2h", within the week its day ("Mon"), older the date ("12 Oct") (format.js's `ago`); `day` is the
 /// copy's local weekday (0 Sunday), day of the month and month (1..12).
 pub fn ago(at_ms: i64, now_ms: i64, day: (u32, u32, u32)) -> String {
-    const WEEKDAYS: [&str; 7] = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const WEEKDAYS: [&str; 7] = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
     const MONTHS: [&str; 12] = [
-        "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+        "jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez",
     ];
     let minutes = (now_ms - at_ms).div_euclid(60_000);
     if minutes < 1 {

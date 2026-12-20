@@ -147,7 +147,7 @@ pub fn update_row(
 /// `checkedWhen`).
 fn checked_when(at: u64, now: u64, offset: i64) -> String {
     const MONTHS: [&str; 12] = [
-        "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+        "jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez",
     ];
     let local = |secs: u64| (secs as i64).saturating_add(offset);
     let day = |secs: u64| local(secs).div_euclid(86_400);

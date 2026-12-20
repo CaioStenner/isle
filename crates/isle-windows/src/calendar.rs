@@ -34,27 +34,27 @@ pub const START_GRACE_MS: i64 = 60_000;
 pub const START_ALERT_GAP_MS: i64 = 30_000;
 
 const MONTHS: [&str; 12] = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
+    "janeiro",
+    "fevereiro",
+    "março",
+    "abril",
+    "maio",
+    "junho",
+    "julho",
+    "agosto",
+    "setembro",
+    "outubro",
+    "novembro",
+    "dezembro",
 ];
 const WEEKDAYS: [&str; 7] = [
-    "Sunday",
-    "Monday",
-    "Tuesday",
-    "Wednesday",
-    "Thursday",
-    "Friday",
-    "Saturday",
+    "Domingo",
+    "Segunda-feira",
+    "Terça-feira",
+    "Quarta-feira",
+    "Quinta-feira",
+    "Sexta-feira",
+    "Sábado",
 ];
 
 /// A day of the calendar.
@@ -364,10 +364,10 @@ pub fn picked_time(
     }
     let (at, to) = (hhmm(start), hhmm(end));
     let Some(at) = at.filter(|_| end.is_empty() || to.is_some()) else {
-        return Err("Use HH:MM in 24-hour time");
+        return Err("Use HH:MM no formato de 24 horas");
     };
     if to.is_some_and(|to| to <= at) {
-        return Err("End time must be after start time");
+        return Err("O fim deve ser depois do início");
     }
     Ok((field_time(at), to.map(field_time).unwrap_or_default()))
 }
@@ -430,17 +430,17 @@ pub fn page_width(placeholder: f64, chip: f64, add: f64) -> f64 {
 pub fn time_captions(twelve: bool) -> &'static [&'static str] {
     if twelve {
         &[
-            "Time",
-            "Check time",
-            "All day",
+            "Hora",
+            "Confira a hora",
+            "Dia todo",
             "10:00 AM \u{2013} 11:59 PM",
             "12:00 AM \u{2013} 12:00 PM",
         ]
     } else {
         &[
-            "Time",
-            "Check time",
-            "All day",
+            "Hora",
+            "Confira a hora",
+            "Dia todo",
             "23:59 \u{2013} 23:59",
             "00:00 \u{2013} 00:00",
         ]
@@ -465,7 +465,7 @@ pub fn title_fit(now: f64, timing: bool, narrow: f64) -> f64 {
 }
 
 /// The add field's hint: what is typed is the title as it is.
-pub const HINT: &str = "New event";
+pub const HINT: &str = "Novo evento";
 
 /// A Home Calendar card's month: each day's column this wide at most (CSS px), the grid centred in a wider card.
 pub const HOME_COLUMN_MOST: f64 = 36.0;
@@ -495,12 +495,12 @@ pub fn pack(x: f64, widths: &[f64]) -> Vec<f64> {
 }
 
 /// The time row's parts as spans (left, width) from its own left edge, `width` wide: Start and its field, End and its
-/// field, and "All day" at the right on the same line when it fits, else on a second line under the fields.
+/// field, and "Dia todo" at the right on the same line when it fits, else on a second line under the fields.
 #[derive(Debug, Clone, PartialEq)]
 pub struct TimeRow {
     pub fields: Vec<(f64, f64)>,
     pub all_day: (f64, f64),
-    /// The line "All day" is on (0 or 1).
+    /// The line "Dia todo" is on (0 or 1).
     pub all_day_line: usize,
     pub height: f64,
 }
@@ -525,12 +525,12 @@ impl TimeRow {
     }
 }
 
-/// How wide the time row is on one line for its words' widths: "Start", "End" and the "All day" button.
+/// How wide the time row is on one line for its words' widths: "Start", "End" and the "Dia todo" button.
 pub fn time_row_width(start: f64, end: f64, all_day: f64) -> f64 {
     2.0 * PANEL_PADDING + start + end + 2.0 * TIME_FIELD_W + all_day + 4.0 * CONTROL_GAP
 }
 
-/// The time row `width` wide for its words' widths: "Start", "End" and the "All day" button.
+/// The time row `width` wide for its words' widths: "Start", "End" and the "Dia todo" button.
 pub fn time_row(width: f64, start: f64, end: f64, all_day: f64) -> TimeRow {
     let widths = [start, TIME_FIELD_W, end, TIME_FIELD_W];
     let fields: Vec<(f64, f64)> = pack(PANEL_PADDING, &widths)
@@ -751,7 +751,7 @@ pub fn events_on<'a>(day: Day, system: &'a [Appointment], own: &'a [Event]) -> V
         .filter(|event| event.start < end && (event.end > begin || event.start >= begin))
         .map(|event| Listed {
             title: if event.title.trim().is_empty() {
-                "Untitled"
+                "Sem título"
             } else {
                 event.title.as_str()
             },
@@ -777,7 +777,7 @@ pub fn events_on<'a>(day: Day, system: &'a [Appointment], own: &'a [Event]) -> V
         events.push(Listed {
             // One kept with no words (its file written by hand) is listed, and alerted of, as Windows' are.
             title: if event.title.trim().is_empty() {
-                "Untitled"
+                "Sem título"
             } else {
                 event.title.as_str()
             },
@@ -857,11 +857,11 @@ pub fn range_text(start: Wall, end: Wall, twelve: bool) -> String {
     }
 }
 
-/// When a listed event is, on the `day` shown: "All day", its start, its start and end, or "until" when it began
+/// When a listed event is, on the `day` shown: "Dia todo", its start, its start and end, or "until" when it began
 /// on an earlier day (`_eventRow`).
 pub fn when(event: &Listed, day: Day, twelve: bool) -> String {
     if event.all_day {
-        return "All day".into();
+        return "Dia todo".into();
     }
     let begin = day.start();
     if event.start < begin {
@@ -933,7 +933,7 @@ pub fn upcoming<'a, 'b>(events: &'b [Listed<'a>], now: Wall, most: usize) -> Vec
 pub fn home_day(day: Day) -> (String, String) {
     (
         WEEKDAYS[day.weekday() as usize % 7].to_owned(),
-        format!("{} {}", day.day, MONTHS[(day.month as usize + 11) % 12]),
+        format!("{} de {}", day.day, MONTHS[(day.month as usize + 11) % 12]),
     )
 }
 
@@ -942,16 +942,16 @@ pub fn ended(event: &Listed, now: Wall) -> bool {
     !event.all_day && event.end.unwrap_or(event.start) < now
 }
 
-/// The day over its events: "Today, 26 November", "Thursday, 3 December" (`_renderDayHeader`).
+/// The day over its events: "Hoje, 26 de novembro", "Quinta-feira, 3 de dezembro" (`_renderDayHeader`).
 pub fn day_title(day: Day, today: Day) -> String {
     let name = match day.number() - today.number() {
-        -1 => "Yesterday",
-        0 => "Today",
-        1 => "Tomorrow",
+        -1 => "Ontem",
+        0 => "Hoje",
+        1 => "Amanhã",
         _ => WEEKDAYS[day.weekday() as usize],
     };
     format!(
-        "{name}, {} {}",
+        "{name}, {} de {}",
         day.day,
         MONTHS[(day.month as usize + 11) % 12]
     )
@@ -1171,11 +1171,11 @@ pub fn offset_text(minutes: i64) -> String {
     }
 }
 
-/// "Tomorrow" or "Yesterday" when a city's date is not the date here (`dayText`).
+/// "Amanhã" or "Ontem" when a city's date is not the date here (`dayText`).
 pub fn day_text(there: Day, here: Day) -> &'static str {
     match there.cmp(&here) {
-        std::cmp::Ordering::Greater => "Tomorrow",
-        std::cmp::Ordering::Less => "Yesterday",
+        std::cmp::Ordering::Greater => "Amanhã",
+        std::cmp::Ordering::Less => "Ontem",
         std::cmp::Ordering::Equal => "",
     }
 }
@@ -1360,20 +1360,20 @@ mod tests {
             appointment("Trip", d.add(-1).start(), d.add(2).start()),
             appointment("Late", at(d.add(-1), 22, 0), at(d, 1, 0)),
             appointment("", at(d, 18, 0), at(d.add(1), 1, 0)),
-            appointment("Yesterday", at(d.add(-1), 9, 0), at(d.add(-1), 10, 0)),
+            appointment("Ontem", at(d.add(-1), 9, 0), at(d.add(-1), 10, 0)),
         ];
         let events = events_on(d, &system, calendar.events());
         let titles: Vec<_> = events.iter().map(|e| e.title).collect();
         assert_eq!(
             titles,
-            ["Trip", "Holiday", "Late", "Standup", "Lunch", "Untitled"]
+            ["Trip", "Holiday", "Late", "Standup", "Lunch", "Sem título"]
         );
         let whens: Vec<_> = events.iter().map(|e| when(e, d, false)).collect();
         assert_eq!(
             whens,
             [
-                "All day",
-                "All day",
+                "Dia todo",
+                "Dia todo",
                 "until 01:00",
                 "09:00 \u{2013} 09:15",
                 "12:30 \u{2013} 13:30",
@@ -1399,12 +1399,12 @@ mod tests {
         let due = [appointment("Due", d.start(), d.start())];
         assert_eq!(events_on(d, &due, &[]).len(), 1);
         assert_eq!(busy_days(2026, 11, &due, &[]), 1 << 26);
-        // One of Isle's own with no words is "Untitled", as Windows' are.
+        // One of Isle's own with no words is "Sem título", as Windows' are.
         let blank: Calendar = serde_json::from_str(
             r#"{"events":[{"id":1,"title":" ","date":"2026-11-26","start":"09:00","end":null}],"next_id":1}"#,
         )
         .unwrap();
-        assert_eq!(events_on(d, &[], blank.events())[0].title, "Untitled");
+        assert_eq!(events_on(d, &[], blank.events())[0].title, "Sem título");
     }
 
     #[test]
@@ -1426,10 +1426,10 @@ mod tests {
             range_text(at(d, 9, 0), at(d, 10, 0), false),
             "09:00 \u{2013} 10:00"
         );
-        assert_eq!(day_title(d, d), "Today, 26 November");
-        assert_eq!(day_title(d.add(1), d), "Tomorrow, 27 November");
-        assert_eq!(day_title(d.add(-1), d), "Yesterday, 25 November");
-        assert_eq!(day_title(d.add(7), d), "Thursday, 3 December");
+        assert_eq!(day_title(d, d), "Hoje, 26 de novembro");
+        assert_eq!(day_title(d.add(1), d), "Amanhã, 27 de novembro");
+        assert_eq!(day_title(d.add(-1), d), "Ontem, 25 de novembro");
+        assert_eq!(day_title(d.add(7), d), "Quinta-feira, 3 de dezembro");
     }
 
     #[test]
@@ -1626,8 +1626,8 @@ mod tests {
         assert_eq!(offset_text(-360), "\u{2212}6h");
         assert_eq!(offset_text(330), "+5:30h");
         let d = day(2026, 11, 26);
-        assert_eq!(day_text(d.add(1), d), "Tomorrow");
-        assert_eq!(day_text(d.add(-1), d), "Yesterday");
+        assert_eq!(day_text(d.add(1), d), "Amanhã");
+        assert_eq!(day_text(d.add(-1), d), "Ontem");
         assert_eq!(day_text(d, d), "");
         assert_eq!(sky(5), "isle-moon");
         assert_eq!(sky(6), "isle-sun-symbolic");
@@ -1679,11 +1679,11 @@ mod tests {
         );
         assert_eq!(
             picked_time(false, "9", ""),
-            Err("Use HH:MM in 24-hour time")
+            Err("Use HH:MM no formato de 24 horas")
         );
         assert_eq!(
             picked_time(false, "10:00", "09:30"),
-            Err("End time must be after start time")
+            Err("O fim deve ser depois do início")
         );
     }
 
@@ -1761,7 +1761,7 @@ mod tests {
     fn the_calendar_is_as_wide_as_the_other_pages_whatever_time_is_picked() {
         use crate::layout::{LYRICS_WIDTH, OPEN_WIDTH};
         // As Segoe UI Variable draws them (CSS px, measured in the VM at 128%; a larger scale picks a tighter optical
-        // size, so no wider there): "New event · “Lunch 12:30”" at 13 px was about 146, so "New event" under 70.
+        // size, so no wider there): "New event · “Lunch 12:30”" at 13 px was about 146, so "Novo evento" under 70.
         let button = |words: f64, icon: bool| 16.0 + if icon { 18.0 } else { 0.0 } + words;
         let (hint, time, add) = (70.0, button(24.0, true), button(20.0, false));
         // What the island asks of it (island.rs's `header_fit`), on whole pixels at each scale.

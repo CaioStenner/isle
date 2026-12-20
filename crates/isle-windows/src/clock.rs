@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zickrian
 
-const DAYS: [&str; 7] = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const DAYS: [&str; 7] = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 const MONTHS: [&str; 12] = [
-    "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    "jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez",
 ];
 
 /// A moment as the clock needs it.
@@ -115,12 +115,12 @@ pub fn steady(time: &str) -> String {
         .collect()
 }
 
-/// "Thu 26", before the time on the closed island, and in the open island's header where "Thu 26 Nov" has no room.
+/// "Qui 26", before the time on the closed island, and in the open island's header where "Qui 26 nov" has no room.
 pub fn short_day(at: Moment) -> String {
     format!("{} {}", DAYS[at.weekday as usize % 7], at.day)
 }
 
-/// "Thu 26 Nov", in the open island's header.
+/// "Qui 26 nov", in the open island's header.
 pub fn long_day(at: Moment) -> String {
     format!(
         "{} {} {}",
@@ -169,8 +169,8 @@ mod tests {
             ),
             ("07:05".to_owned(), "")
         );
-        assert_eq!(short_day(EVENING), "Thu 26");
-        assert_eq!(long_day(EVENING), "Thu 26 Nov");
+        assert_eq!(short_day(EVENING), "Qui 26");
+        assert_eq!(long_day(EVENING), "Qui 26 nov");
     }
 
     #[test]

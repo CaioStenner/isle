@@ -190,7 +190,7 @@ impl TimerPage {
             );
         }
 
-        let start_word = cx.line("Start", Style::StartLabel);
+        let start_word = cx.line("Iniciar", Style::StartLabel);
         let pill_width =
             |label: f64| cx.px(2.0 * START_PADDING.1 + START_ICON + START_SPACING) + label;
         let start_width = pill_width(start_word.map(|w| w.width).unwrap_or(0.0));
@@ -202,11 +202,11 @@ impl TimerPage {
 
         // Start (Pause, Resume) at the right end, Reset before it once a session has begun.
         let word = if view.running {
-            "Pause"
+            "Pausar"
         } else if idle {
-            "Start"
+            "Iniciar"
         } else {
-            "Resume"
+            "Retomar"
         };
         let Some(label) = cx.line(word, Style::StartLabel) else {
             return;
@@ -358,7 +358,7 @@ impl TimerPage {
     /// "More ›" under the two steppers: the rest of what the timer can be set to.
     fn draw_more_row(&self, cx: &Cx, row: Rect) {
         self.draw_row(cx, row, cx.hover(row, HOVER));
-        self.draw_name(cx, row, "More");
+        self.draw_name(cx, row, "Mais");
         let icon = cx.px(MORE_ICON);
         cx.icon(
             "isle-chevron-right-symbolic",

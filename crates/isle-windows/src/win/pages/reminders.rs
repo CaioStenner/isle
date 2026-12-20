@@ -212,10 +212,10 @@ impl Default for RemindersPage {
     fn default() -> Self {
         Self {
             items: Vec::new(),
-            empty: "No reminders \u{00b7} add one with +",
+            empty: "Sem lembretes \u{00b7} adicione um com +",
             ticks: Vec::new(),
             arrivals: Vec::new(),
-            new: Field::new("New reminder", MAX_LENGTH),
+            new: Field::new("Novo lembrete", MAX_LENGTH),
             refused: None,
             rename: None,
             showing: false,
@@ -513,7 +513,7 @@ impl RemindersPage {
     fn draw_header(&self, cx: &Cx, header: Rect) {
         let orange = if cx.glass { GLASS_ORANGE } else { ORANGE };
         let (_, middle) = header.middle();
-        if let Some(title) = cx.line("Reminders", Style::RemindersTitle) {
+        if let Some(title) = cx.line("Lembretes", Style::RemindersTitle) {
             let _ = title.draw(
                 cx.context,
                 header.x,

@@ -99,9 +99,9 @@ const INDIGO: [[f64; 3]; 2] = [
 /// The offer to read Windows' own list, where Windows shares no notifications with this Isle: what is asked, what
 /// saying yes does (in full: nothing else happens), and its button.
 pub const OFFER: (&str, &str, &str) = (
-    "Show your notifications here?",
+    "Mostrar suas notificações aqui?",
     "Isle would read Windows\u{2019} own notification list on this PC. Nothing leaves it.",
-    "Turn on",
+    "Ativar",
 );
 
 /// What a click on the page asks for.
@@ -251,7 +251,7 @@ impl NotificationsPage {
         let middle = area.y + bar / 2.0;
         let mut right = area.right();
         // Clear at the page's right edge, under the gear.
-        if clear && let Some(word) = cx.line("Clear", Style::PillSmall) {
+        if clear && let Some(word) = cx.line("Limpar", Style::PillSmall) {
             let w = word.width + cx.px(2.0 * CLEAR_PADDING.1);
             let h = word.height + cx.px(2.0 * CLEAR_PADDING.0);
             let rect = Rect::new(right - w, middle - h / 2.0, w, h);
@@ -298,7 +298,7 @@ impl NotificationsPage {
         }
         // The heading, in what is left of the row.
         let heading_room = bell.x - cx.px(BAR_SPACING) - area.x;
-        if let Some(heading) = cx.fitted("Notifications", Style::NotificationsHeading, heading_room)
+        if let Some(heading) = cx.fitted("Notificações", Style::NotificationsHeading, heading_room)
         {
             let _ = heading.draw(
                 cx.context,
@@ -318,7 +318,7 @@ impl NotificationsPage {
             Reach::Reading if list.items().is_empty() => empty(
                 cx,
                 column,
-                ("No notifications", "You\u{2019}re all caught up"),
+                ("Sem notificações", "Você está em dia"),
                 None,
             ),
             Reach::Reading => self.draw_list(cx, column, list.items()),
@@ -332,8 +332,8 @@ impl NotificationsPage {
                 cx,
                 column,
                 (
-                    "Isle can\u{2019}t read Windows\u{2019} notification list here",
-                    "This Windows keeps it in a way Isle doesn\u{2019}t know yet",
+                    "O Isle não consegue ler a lista de notificações do Windows aqui",
+                    "Este Windows a guarda de um jeito que o Isle ainda não conhece",
                 ),
                 None,
             ),
@@ -341,8 +341,8 @@ impl NotificationsPage {
                 cx,
                 column,
                 (
-                    "Windows is busy with its notification list",
-                    "Isle reads it again as soon as it changes",
+                    "O Windows está ocupado com a lista de notificações",
+                    "O Isle lê de novo assim que ela mudar",
                 ),
                 None,
             ),
@@ -350,8 +350,8 @@ impl NotificationsPage {
                 cx,
                 column,
                 (
-                    "Windows didn\u{2019}t let Isle read notifications",
-                    "This version of Windows doesn\u{2019}t share them with apps",
+                    "O Windows não deixou o Isle ler as notificações",
+                    "Esta versão do Windows não as compartilha com apps",
                 ),
                 None,
             ),
@@ -360,13 +360,13 @@ impl NotificationsPage {
                 column,
                 (
                     if self.reach == Reach::Denied {
-                        "Isle can\u{2019}t read your notifications"
+                        "O Isle não consegue ler suas notificações"
                     } else {
-                        "Isle can\u{2019}t read your notifications yet"
+                        "O Isle ainda não consegue ler suas notificações"
                     },
-                    "Allow it in Windows\u{2019} privacy settings",
+                    "Permita nas configurações de privacidade do Windows",
                 ),
-                Some(("Open Settings", Action::Notifications(Ask::Privacy))),
+                Some(("Abrir Configurações", Action::Notifications(Ask::Privacy))),
             ),
         }
         // The bell and Clear are on top of the list as it scrolls under them: said last.
@@ -379,9 +379,9 @@ impl NotificationsPage {
         let room = width - m.px(NOTE_ICON + NOTE_SPACING);
         m.fitted(
             if self.dnd && !self.muted {
-                "Windows\u{2019} Do not disturb is on \u{2022} Open its settings"
+                "Não incomodar do Windows está ativo \u{2022} Abrir configurações"
             } else {
-                "Do not disturb: new ones wait here"
+                "Não incomodar: as novas esperam aqui"
             },
             Style::NotificationsNote,
             room,

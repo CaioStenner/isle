@@ -374,18 +374,18 @@ impl CalendarPage {
                 + if icon { ACTION_ICON + ACTION_GAP } else { 0.0 }
                 + measure(words, Type::Button)
         };
-        let (hint, add) = (measure(HINT, Type::Field), button("Add", false));
+        let (hint, add) = (measure(HINT, Type::Field), button("Adicionar", false));
         if !self.timing() {
-            return crate::calendar::page_width(hint, button("Time", true), add);
+            return crate::calendar::page_width(hint, button("Hora", true), add);
         }
         let widest = crate::calendar::time_captions(twelve)
             .iter()
             .map(|caption| button(caption, true))
             .fold(0.0, f64::max);
         let row = crate::calendar::time_row_width(
-            measure("Start", Type::Small),
-            measure("End", Type::Small),
-            button("All day", true),
+            measure("Início", Type::Small),
+            measure("Fim", Type::Small),
+            button("Dia todo", true),
         );
         crate::calendar::timed_page_width(hint, widest, add, row)
     }
@@ -813,7 +813,7 @@ impl CalendarPage {
         // Accounts — Windows' own calendars are its accounts' — at the right (`_renderDayHeader`).
         let mut right = column.right();
         let accounts = (!world)
-            .then(|| self.action(cx, "Accounts", Some("isle-calendar")))
+            .then(|| self.action(cx, "Contas", Some("isle-calendar")))
             .flatten();
         if let Some((_, w, _)) = &accounts {
             right -= w + cx.px(HEADER_SPACING);
@@ -823,7 +823,7 @@ impl CalendarPage {
             right -= globe + cx.px(HEADER_SPACING);
         }
         let today_button = (!world && self.view.away(today))
-            .then(|| cx.line("Today", style(Type::Button)))
+            .then(|| cx.line("Hoje", style(Type::Button)))
             .flatten()
             .map(|word| {
                 let w = word.width + cx.px(2.0 * TODAY_PADDING.1);
@@ -834,7 +834,7 @@ impl CalendarPage {
                 (word, rect)
             });
         let name = if world {
-            "World Clocks".to_owned()
+            "Relógios do mundo".to_owned()
         } else {
             day_title(selected, today)
         };
@@ -931,7 +931,7 @@ impl CalendarPage {
             let clock = Some("isle-clock-symbolic");
             // Add is there from the start, dimmed until there is a title to add.
             let titled = !self.add.edit.text().trim().is_empty();
-            let add = self.control(cx, "Add", None);
+            let add = self.control(cx, "Adicionar", None);
             let field_w = |time: &Option<(Text, f64, f64)>| {
                 let buttons: f64 = add
                     .iter()
@@ -945,7 +945,7 @@ impl CalendarPage {
             let mut time = self.control(cx, &self.time_caption(selected, twelve), clock);
             let hint_w = cx.line(HINT, style(Type::Field)).map_or(0.0, |t| t.width);
             if field_w(&time) - cx.px(TITLE_X + FIELD_PADDING.1) < hint_w {
-                time = self.control(cx, "Time", clock);
+                time = self.control(cx, "Hora", clock);
             }
             // On whole pixels, the field and its buttons as tall (`calendar::control_rect`).
             let snapped = |x: f64, w: f64| {
@@ -1274,16 +1274,16 @@ impl CalendarPage {
     /// a bad one, or the time picked ("9:00", "9:00 AM – 10:00 AM").
     fn time_caption(&self, day: Day, twelve: bool) -> String {
         if self.time_all_day {
-            return "All day".to_owned();
+            return "Dia todo".to_owned();
         }
         let start = self.time_start.edit.text().trim();
         let end = self.time_end.edit.text().trim();
         if start.is_empty() && end.is_empty() {
-            return "Time".to_owned();
+            return "Hora".to_owned();
         }
         let (from, to) = (hhmm(start), hhmm(end));
         if from.is_none() || (!end.is_empty() && to.is_none_or(|to| to <= from.unwrap())) {
-            return "Check time".to_owned();
+            return "Confira a hora".to_owned();
         }
         let at = |m: i64| day.start() + m * MINUTE_MS;
         match to {
@@ -1389,10 +1389,10 @@ impl CalendarPage {
                 cx.px(TimeRow::error_height(line(cx, &t) / cx.scale))
             });
         let words = |caption: &str| cx.line(caption, style(Type::Small));
-        let (start, end) = (words("Start"), words("End"));
+        let (start, end) = (words("Início"), words("Fim"));
         // All day: a toggle with a tick, faint while off, whole while on.
         let check = Some("isle-check-symbolic");
-        let all_day = self.control(cx, "All day", check);
+        let all_day = self.control(cx, "Dia todo", check);
         let css = |text: &Option<Text>| text.as_ref().map_or(0.0, |t| t.width / cx.scale);
         let layout = time_row(
             column.w / cx.scale,
@@ -1436,7 +1436,7 @@ impl CalendarPage {
         );
         if !self.time_all_day {
             self.time_start.set_placeholder("HH:MM");
-            self.time_end.set_placeholder("Optional");
+            self.time_end.set_placeholder("Opcional");
             label(&start, layout.fields[0]);
             label(&end, layout.fields[2]);
             for (field, which, at) in [
@@ -1514,7 +1514,7 @@ impl CalendarPage {
             (FIELD_INSET, FIELD_INSET),
         );
         let label_h = cx
-            .line("Date", style(Type::Small))
+            .line("Data", style(Type::Small))
             .map_or(cx.px(14.0), |t| line(cx, &t));
         // On whole pixels, every control as tall, the columns lined up (`calendar::form_rects`).
         let layout = crate::calendar::form_rects(list.x, list.y, list.w, label_h, cx.scale);
@@ -1523,9 +1523,9 @@ impl CalendarPage {
         form.title.draw(cx, title, &look);
         cx.target(title, Action::Calendar(Ask::EditField(0)));
         for (((caption, field, which), at), (lx, ly)) in [
-            ("Date", &form.date, 1u8),
-            ("Starts", &form.start, 2u8),
-            ("Ends", &form.end, 3u8),
+            ("Data", &form.date, 1u8),
+            ("Começa", &form.start, 2u8),
+            ("Termina", &form.end, 3u8),
         ]
         .into_iter()
         .zip(layout.fields)
@@ -1544,8 +1544,8 @@ impl CalendarPage {
         let mut right = title.right();
         let mut drawn = Vec::new();
         for (caption, primary, action) in [
-            ("Save changes", true, Action::Calendar(Ask::EditSave)),
-            ("Cancel", false, Action::Calendar(Ask::EditCancel)),
+            ("Salvar alterações", true, Action::Calendar(Ask::EditSave)),
+            ("Cancelar", false, Action::Calendar(Ask::EditCancel)),
         ] {
             if let Some((text, w, _)) = self.control(cx, caption, None) {
                 let w = w.round();
@@ -1573,22 +1573,22 @@ impl CalendarPage {
     fn draw_empty(&self, cx: &Cx, list: Rect) {
         // A day Isle can read with nothing on it says what to do next.
         let title = if self.access == Access::Read {
-            "No events \u{00b7} add one above"
+            "Sem eventos \u{00b7} adicione um acima"
         } else {
-            "No events"
+            "Sem eventos"
         };
         let Some(empty) = cx.line(title, style(Type::Title)) else {
             return;
         };
         let note = match self.access {
-            Access::NoCalendars => Some(("Add calendars in Email & accounts", true)),
-            Access::Denied => Some(("Allow calendar access in Privacy & security", true)),
+            Access::NoCalendars => Some(("Adicione calendários em E-mail e contas", true)),
+            Access::Denied => Some(("Permita o acesso ao calendário em Privacidade e segurança", true)),
             // Without Isle's identity: a build that isn't signed, or a copy not installed by its setup.
             Access::Unavailable if identity::status() == Status::Unsigned => {
-                Some(("Windows\u{2019} calendars need a signed Isle", false))
+                Some(("Os calendários do Windows exigem um Isle assinado", false))
             }
             Access::Unavailable => {
-                Some(("Windows\u{2019} calendars are not available here", false))
+                Some(("Os calendários do Windows não estão disponíveis aqui", false))
             }
             Access::Asking | Access::Read => None,
         };

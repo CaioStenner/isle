@@ -177,7 +177,7 @@ fn draw_card(cx: &Cx, device: &Device, rect: Rect, card: &Card, glass: &Glass) {
             battery::draw(cx, Place::Card, f64::from(level), false, left, middle);
             left
         }
-        None => match cx.line("No battery info", card.status) {
+        None => match cx.line("Sem info da bateria", card.status) {
             Some(none) => {
                 let _ = none.draw(
                     cx.context,
@@ -195,7 +195,7 @@ fn draw_card(cx: &Cx, device: &Device, rect: Rect, card: &Card, glass: &Glass) {
     let texts_x = tile_rect.right() + cx.px(card.spacing);
     let texts_w = (power_left - cx.px(card.spacing) - texts_x).max(0.0);
     let name = cx.fitted(&device.name, card.name, texts_w);
-    let status = cx.line(if low { "Low battery" } else { "Connected" }, card.status);
+    let status = cx.line(if low { "Bateria baixa" } else { "Conectado" }, card.status);
     let (Some(name), Some(status)) = (name, status) else {
         return;
     };

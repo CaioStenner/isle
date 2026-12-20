@@ -100,9 +100,9 @@ pub enum Tab {
 impl Tab {
     fn label(self) -> &'static str {
         match self {
-            Tab::Clipboard => "Clipboard",
-            Tab::Files => "Files",
-            Tab::Phone => "Phone",
+            Tab::Clipboard => "Área de transf.",
+            Tab::Files => "Arquivos",
+            Tab::Phone => "Celular",
         }
     }
 }
@@ -744,10 +744,10 @@ impl ShelfPage {
             }
             Tab::Phone => {
                 let middle = area.y + height / 2.0;
-                let width = phone::pill_width(cx, "Stop");
+                let width = phone::pill_width(cx, "Parar");
                 let pill = phone::pill_height(cx);
                 let rect = Rect::new(right - width, middle - pill / 2.0, width, pill);
-                phone::pill_button(cx, rect, "Stop", false);
+                phone::pill_button(cx, rect, "Parar", false);
                 cx.target(rect, Action::Shelf(Ask::Phone(PhoneAsk::Stop)));
             }
         }
@@ -757,7 +757,7 @@ impl ShelfPage {
     /// Phone (`.isle-shelf-phone`): its icon and word, 5 px apart, 10 px in at the left and 12 at the right; its
     /// left edge.
     fn draw_phone_button(&self, cx: &Cx, right: f64, middle: f64) -> f64 {
-        let Some(label) = cx.line("Phone", Style::Small) else {
+        let Some(label) = cx.line("Celular", Style::Small) else {
             return right;
         };
         let icon = cx.px(13.0);

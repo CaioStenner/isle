@@ -396,7 +396,7 @@ impl Default for ClipsView {
             removing: None,
             confirm_until: None,
             ages_at: 0,
-            search: crate::win::field::Field::new("Search", 200),
+            search: crate::win::field::Field::new("Buscar", 200),
             searching: false,
             offset: 0,
             words: Words::default(),
@@ -741,7 +741,7 @@ impl ClipsView {
     /// The trash, or "Clear all" while it waits for its click, at `right`; where it starts.
     fn draw_end(&self, cx: &Cx, right: f64, middle: f64) -> f64 {
         if self.confirming(cx.now) {
-            let Some(label) = cx.line("Clear all", Style::Small) else {
+            let Some(label) = cx.line("Limpar tudo", Style::Small) else {
                 return right;
             };
             let w = label.width + cx.px(2.0 * CONFIRM_PADDING.1);
@@ -904,20 +904,20 @@ impl ClipsView {
         let (icon, title, hint) = if self.filter.is_some() || !self.query().is_empty() {
             (
                 "isle-search",
-                "Nothing found",
-                "Try other words or another filter",
+                "Nada encontrado",
+                "Tente outras palavras ou outro filtro",
             )
         } else if self.off {
             (
                 "isle-clipboard",
-                "Clipboard history is off",
-                "Turn it on in Settings \u{2192} Pages \u{2192} Clipboard",
+                "O histórico da área de transferência está desligado",
+                "Ligue em Ajustes \u{2192} Páginas \u{2192} Área de transferência",
             )
         } else {
             (
                 "isle-clipboard",
-                "Nothing copied yet",
-                "Text, links, images and files you copy show up here",
+                "Nada copiado ainda",
+                "Textos, links, imagens e arquivos que você copiar aparecem aqui",
             )
         };
         let (Some(title), Some(hint)) = (cx.line(title, Style::Title), cx.line(hint, Style::Hint))

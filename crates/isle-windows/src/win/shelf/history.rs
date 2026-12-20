@@ -352,10 +352,10 @@ impl App {
                     self.island
                         .shelf
                         .clips
-                        .flash(id, "isle-pin", "Pins full \u{b7} unpin one");
+                        .flash(id, "isle-pin", "Fixados cheios \u{b7} desafixe um");
                 } else if self.shelf.history.items.set_pinned(id, !pinned).is_ok() {
                     if !pinned {
-                        self.island.shelf.clips.flash(id, "isle-pin-fill", "Pinned");
+                        self.island.shelf.clips.flash(id, "isle-pin-fill", "Fixado");
                     }
                     self.shelf.history.save();
                     self.clips_sync();
@@ -378,7 +378,7 @@ impl App {
                     self.island
                         .shelf
                         .clips
-                        .flash(id, "isle-tasks", "Added to Reminders");
+                        .flash(id, "isle-tasks", "Adicionado aos Lembretes");
                 }
                 self.shelf_redraw();
             }
@@ -437,7 +437,7 @@ impl App {
             .collect()
     }
 
-    /// Settings' "Clear history": every item but the pinned ones, as the page's own "Clear all".
+    /// Settings' "Limpar histórico": every item but the pinned ones, as the page's own "Clear all".
     pub(in crate::win) fn clips_clear(&mut self) {
         self.clips_ask(ClipAsk::ClearAll);
     }
@@ -522,7 +522,7 @@ impl App {
     }
 
     /// Puts an item back on the clipboard, left where it is in the list until the page goes (clips.js's
-    /// `activated`, without `touch`); its card says "Copied".
+    /// `activated`, without `touch`); its card says "Copiado".
     fn clips_copy(&mut self, id: u64) {
         let Some(item) = self.shelf.history.items.get(id).cloned() else {
             return;
@@ -551,7 +551,7 @@ impl App {
             self.island
                 .shelf
                 .clips
-                .flash(id, "isle-warning-symbolic", "Couldn\u{2019}t copy");
+                .flash(id, "isle-warning-symbolic", "Não foi possível copiar");
             self.shelf_redraw();
             return;
         }
@@ -561,7 +561,7 @@ impl App {
         self.island
             .shelf
             .clips
-            .flash(id, "isle-check-symbolic", "Copied");
+            .flash(id, "isle-check-symbolic", "Copiado");
         let copied = &mut self.shelf.history.copied;
         copied.retain(|other| *other != id);
         copied.push(id);
@@ -598,7 +598,7 @@ impl App {
             self.island
                 .shelf
                 .clips
-                .flash(id, "isle-shelf", "Files is full");
+                .flash(id, "isle-shelf", "Arquivos está cheio");
             self.shelf_redraw();
             return;
         }
@@ -653,7 +653,7 @@ impl App {
         self.island
             .shelf
             .clips
-            .flash(id, "isle-shelf", "Added to Files");
+            .flash(id, "isle-shelf", "Adicionado a Arquivos");
         self.shelf_redraw();
     }
 

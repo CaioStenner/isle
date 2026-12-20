@@ -33,12 +33,12 @@ pub const LONG_REPLY: usize = 90;
 /// What to try, under an empty field: the chip, the words it puts in, and whether it asks at once (IDEAS).
 pub const IDEAS: [(&str, &str, bool); 3] = [
     (
-        "Today\u{2019}s plan",
-        "What\u{2019}s on my calendar today?",
+        "Plano de hoje",
+        "O que tenho no calendário hoje?",
         true,
     ),
-    ("Install an app\u{2026}", "Install ", false),
-    ("Find a file\u{2026}", "Find ", false),
+    ("Instalar um app\u{2026}", "Install ", false),
+    ("Encontrar um arquivo\u{2026}", "Find ", false),
 ];
 /// "New chat · Undo" stays this long (ms); the old chat is deleted only after it (UNDO_MS).
 pub const UNDO_MS: u32 = 5000;
@@ -134,14 +134,14 @@ pub fn lines(
             } else if !report.activity.is_empty() {
                 (heard, report.activity.clone(), true, false)
             } else {
-                (heard, "Thinking\u{2026}".into(), true, false)
+                (heard, "Pensando\u{2026}".into(), true, false)
             }
         }
         Phase::Acting => (heard, report.activity.clone(), true, false),
         Phase::Reply => (heard, clip(&report.reply), false, true),
         Phase::Error => {
             let error = if report.error.is_empty() {
-                "Something went wrong".to_owned()
+                "Algo deu errado".to_owned()
             } else {
                 report.error.clone()
             };
@@ -517,10 +517,10 @@ impl Item {
     /// How its command went, as the conversation says it (chat.js's `STATUS`).
     pub fn status_words(&self) -> &'static str {
         match self.status.as_str() {
-            "done" => "Done",
-            "failed" => "Failed",
-            "denied" => "Denied",
-            "stopped" => "Stopped",
+            "done" => "Concluído",
+            "failed" => "Falhou",
+            "denied" => "Negado",
+            "stopped" => "Parado",
             _ => "",
         }
     }
@@ -799,7 +799,7 @@ mod tests {
             lines(&report, None, "Listening\u{2026}"),
             (
                 "\u{201c}hi\u{201d}".into(),
-                "Thinking\u{2026}".into(),
+                "Pensando\u{2026}".into(),
                 true,
                 false
             )
@@ -807,7 +807,7 @@ mod tests {
         report.draft = "Hel".into();
         assert_eq!(lines(&report, None, "").1, "Hel");
         report.phase = Phase::Error;
-        assert_eq!(lines(&report, None, "").1, "Something went wrong");
+        assert_eq!(lines(&report, None, "").1, "Algo deu errado");
         report.phase = Phase::Reply;
         report.reply = "x".repeat(100);
         assert_eq!(close_after(&report), 3000 + 45 * 100);
@@ -863,7 +863,7 @@ mod tests {
     fn a_command_says_how_it_went() {
         let ran = Item::command("winget install --id VideoLAN.VLC -e", "denied", 1_000);
         assert_eq!(ran.role, Role::Command);
-        assert_eq!(ran.status_words(), "Denied");
+        assert_eq!(ran.status_words(), "Negado");
         // Kept as isled keeps it: the command and its status, no text.
         let saved = serde_json::to_string(&ran).unwrap();
         assert!(!saved.contains("\"text\""), "{saved}");

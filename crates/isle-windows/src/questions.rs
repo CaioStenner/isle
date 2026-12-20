@@ -16,24 +16,24 @@ pub struct Question {
 pub fn question(key: Key) -> Option<Question> {
     let (title, subtitle, action) = match key {
         Key::ClearClipboard => (
-            "Clear clipboard history?",
-            "Everything you copied goes; pinned items stay",
-            "Clear history",
+            "Limpar o histórico da área de transferência?",
+            "Tudo o que você copiou sai; os itens fixados ficam",
+            "Limpar histórico",
         ),
         Key::ClearAppUsage => (
-            "Clear app usage?",
-            "Every app\u{2019}s time recorded so far goes; this can\u{2019}t be undone",
-            "Clear",
+            "Limpar o uso dos apps?",
+            "O tempo registrado de cada app até agora sai; isto não pode ser desfeito",
+            "Limpar",
         ),
         Key::ClearChat => (
-            "Clear the conversation?",
-            "Deleted here and from the AI\u{2019}s own history on this computer",
-            "Clear",
+            "Limpar a conversa?",
+            "Apagada aqui e do histórico da própria IA neste computador",
+            "Limpar",
         ),
         Key::ResetSettings => (
-            "Reset every setting?",
-            "Back to how Isle came, the Timer\u{2019}s lengths too; your data stays",
-            "Reset",
+            "Redefinir todos os ajustes?",
+            "Volta ao jeito que o Isle veio, inclusive os tempos do Timer; seus dados ficam",
+            "Redefinir",
         ),
         _ => return None,
     };

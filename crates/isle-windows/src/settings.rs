@@ -443,7 +443,7 @@ impl Settings {
         let may_save = whole || keep_aside(path, &bytes);
         if !whole {
             crate::report::trouble(
-                "The settings couldn\u{2019}t all be read; the rest are as Isle came, the file kept beside them",
+                "Os ajustes não puderam ser todos lidos; o resto está como o Isle veio, e o arquivo foi guardado ao lado",
             );
         }
         (Self::parse(&text), may_save)
@@ -826,7 +826,7 @@ mod tests {
         );
         // The bug report says so.
         assert!(crate::report::troubles().iter().any(|line| line.ends_with(
-            "The settings couldn\u{2019}t all be read; the rest are as Isle came, the file kept beside them"
+            "Os ajustes não puderam ser todos lidos; o resto está como o Isle veio, e o arquivo foi guardado ao lado"
         )));
         // A later file cut short is kept beside the first, never over it.
         std::fs::write(&path, r#"{"shape": "pill","#).unwrap();
@@ -913,6 +913,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(unix)]
     fn a_file_that_cannot_be_read_is_never_saved_over() {
         use std::os::unix::fs::PermissionsExt;
         let dir = std::env::temp_dir().join(format!("isle-windows-locked-{}", std::process::id()));

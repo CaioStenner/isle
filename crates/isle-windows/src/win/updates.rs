@@ -84,7 +84,7 @@ pub enum Status {
 
 enum Work {
     Look,
-    /// Settings' "Check now": looked at now, whenever the last look was (but a minute ago).
+    /// Settings' "Verificar agora": looked at now, whenever the last look was (but a minute ago).
     LookNow,
     Install(String),
 }
@@ -170,7 +170,7 @@ impl Updates {
         let _ = self.work.send(Work::Look);
     }
 
-    /// Looks now (Settings' "Check now").
+    /// Looks now (Settings' "Verificar agora").
     pub fn look_now(&self) {
         let _ = self.work.send(Work::LookNow);
     }
@@ -214,7 +214,7 @@ struct Worker {
     folder: PathBuf,
     status: Arc<Mutex<Status>>,
     told: Arc<Mutex<Told>>,
-    /// When "Check now" last asked GitHub.
+    /// When "Verificar agora" last asked GitHub.
     asked: Option<Instant>,
     /// Whether the setups of earlier runs were taken away this run.
     cleaned: bool,

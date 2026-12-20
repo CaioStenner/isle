@@ -73,7 +73,7 @@ pub enum Style {
     AppsName,
     AppsTime,
     Segment,
-    /// A device's card: its name and its status ("Connected", "No battery info") (`.isle-device-name`,
+    /// A device's card: its name and its status ("Conectado", "No battery info") (`.isle-device-name`,
     /// `.isle-device-status`); a touch smaller with three rows to the page.
     DeviceName,
     DeviceStatus,

@@ -340,11 +340,11 @@ pub fn power_told(event: PowerEvent) -> Told {
             },
             // The bolt at the ring's own size (12), the battery a little larger (ringIconSize 14).
             ring: Some((percent / 100.0, if plugged { 12.0 } else { 14.0 })),
-            title: if plugged { "Charging" } else { "On battery" }.into(),
+            title: if plugged { "Carregando" } else { "Na bateria" }.into(),
             subtitle: if plugged {
-                "Charger connected"
+                "Carregador conectado"
             } else {
-                "Charger disconnected"
+                "Carregador desconectado"
             },
             value: Some(percent_text(percent)),
             tone: if plugged {
@@ -360,8 +360,8 @@ pub fn power_told(event: PowerEvent) -> Told {
             key: "power".into(),
             icon: battery_icon(percent),
             ring: Some((percent / 100.0, 14.0)),
-            title: "Low battery".into(),
-            subtitle: "Plug in your charger soon",
+            title: "Bateria baixa".into(),
+            subtitle: "Conecte o carregador em breve",
             value: Some(percent_text(percent)),
             tone: Tone::Bad,
             millis: REMINDER_MS,
@@ -370,8 +370,8 @@ pub fn power_told(event: PowerEvent) -> Told {
             key: "power".into(),
             icon: "isle-bolt",
             ring: Some((1.0, 12.0)),
-            title: "Fully charged".into(),
-            subtitle: "You can unplug your charger",
+            title: "Totalmente carregada".into(),
+            subtitle: "Você pode desconectar o carregador",
             value: Some("100%".into()),
             tone: Tone::Good,
             millis: STATUS_MS,
@@ -394,11 +394,11 @@ pub fn device_told(event: &Event) -> Told {
         ring: percent.map(|percent| (percent / 100.0, 12.0)),
         title: device.name.clone(),
         subtitle: if low {
-            "Low battery"
+            "Bateria baixa"
         } else if connected {
-            "Connected"
+            "Conectado"
         } else {
-            "Disconnected"
+            "Desconectado"
         },
         value: percent.map(percent_text),
         tone: if low {
@@ -605,7 +605,7 @@ mod tests {
                 told.value.as_deref(),
                 told.tone
             ),
-            ("Charging", "Charger connected", Some("42%"), Tone::Good)
+            ("Carregando", "Carregador conectado", Some("42%"), Tone::Good)
         );
         let told = power_told(PowerEvent::Plugged {
             plugged: false,
@@ -615,27 +615,27 @@ mod tests {
             (told.icon, told.subtitle, told.tone),
             (
                 "isle-battery-low-symbolic",
-                "Charger disconnected",
+                "Carregador desconectado",
                 Tone::Bad
             )
         );
         let told = power_told(PowerEvent::Low { percent: 10.0 });
         assert_eq!(
             (told.title.as_str(), told.millis),
-            ("Low battery", REMINDER_MS)
+            ("Bateria baixa", REMINDER_MS)
         );
         let told = device_told(&Event::Connected(device("a", Some(15))));
         assert_eq!(
             (told.subtitle, told.tone, told.value.as_deref()),
-            ("Connected", Tone::Bad, Some("15%"))
+            ("Conectado", Tone::Bad, Some("15%"))
         );
         let told = device_told(&Event::Disconnected(device("a", Some(15))));
         assert_eq!(
             (told.subtitle, told.tone, told.ring),
-            ("Disconnected", Tone::Neutral, None)
+            ("Desconectado", Tone::Neutral, None)
         );
         let told = device_told(&Event::Low(device("a", Some(5))));
-        assert_eq!((told.subtitle, told.millis), ("Low battery", REMINDER_MS));
+        assert_eq!((told.subtitle, told.millis), ("Bateria baixa", REMINDER_MS));
         assert_eq!(told.key, "bluetooth:a");
     }
 }

@@ -22,15 +22,15 @@ impl Why {
     pub fn words(self) -> &'static str {
         match self {
             Why::Network => {
-                "Isle couldn\u{2019}t reach GitHub. Check the internet connection, then try again"
+                "O Isle não conseguiu acessar o GitHub. Verifique a conexão com a internet e tente de novo"
             }
-            Why::NotUploaded => "That version isn\u{2019}t all on GitHub yet. Try again in a while",
-            Why::Damaged => "The download didn\u{2019}t come through whole. Try again",
+            Why::NotUploaded => "Essa versão ainda não está completa no GitHub. Tente de novo daqui a pouco",
+            Why::Damaged => "O download não veio completo. Tente de novo",
             Why::Unsigned => {
-                "The download isn\u{2019}t signed by Isle\u{2019}s publisher. Nothing was installed"
+                "O download não é assinado pelo editor do Isle. Nada foi instalado"
             }
-            Why::Disk => "Isle couldn\u{2019}t save the download. Free some space, then try again",
-            Why::Setup => "The setup stopped before it finished. Nothing was changed; try again",
+            Why::Disk => "O Isle não conseguiu salvar o download. Libere espaço e tente de novo",
+            Why::Setup => "A instalação parou antes de terminar. Nada foi alterado; tente de novo",
         }
     }
 }
@@ -68,13 +68,13 @@ pub fn rate_limited(status: u16, remaining: Option<&str>, reset: Option<&str>) -
 /// The About page's line for a look GitHub turned away for its limit (`until`, 0 when it didn't say), at `now`.
 fn limited_words(until: u64, now: u64) -> String {
     let wait = match until.saturating_sub(now).div_ceil(60) {
-        _ if until == 0 => "in an hour".to_owned(),
-        0 => "now".to_owned(),
-        1 => "in a minute".to_owned(),
-        minutes => format!("in {minutes} minutes"),
+        _ if until == 0 => "em uma hora".to_owned(),
+        0 => "agora".to_owned(),
+        1 => "em um minuto".to_owned(),
+        minutes => format!("em {minutes} minutos"),
     };
     format!(
-        "GitHub limits how often it is asked from one network, and this one reached it. Try again {wait}"
+        "O GitHub limita quantas vezes pode ser consultado por rede, e esta chegou ao limite. Tente de novo {wait}"
     )
 }
 
@@ -88,57 +88,57 @@ pub fn update_row(
 ) -> (String, String, Option<&'static str>) {
     match &note.updating {
         Updating::Downloading(version) => (
-            format!("Updating to Isle {version}\u{2026}"),
-            "Downloading and installing; Settings can be closed".into(),
+            format!("Atualizando para o Isle {version}\u{2026}"),
+            "Baixando e instalando; os Ajustes podem ser fechados".into(),
             None,
         ),
         Updating::Failed(version, why) => (
-            format!("Couldn\u{2019}t update to Isle {version}"),
+            format!("Não foi possível atualizar para o Isle {version}"),
             why.words().into(),
-            Some("Try again"),
+            Some("Tentar de novo"),
         ),
         // An offer stays with the switch off: it was found, and Update still works.
         Updating::Out(version) => (
-            format!("Isle {version} is out"),
-            "Your reminders, events and settings stay".into(),
-            Some("Update"),
+            format!("O Isle {version} saiu"),
+            "Seus lembretes, eventos e ajustes ficam".into(),
+            Some("Atualizar"),
         ),
         Updating::Current if note.looking => (
-            "Looking for a new version\u{2026}".into(),
-            "Asking GitHub".into(),
+            "Procurando uma nova versão\u{2026}".into(),
+            "Consultando o GitHub".into(),
             None,
         ),
         Updating::Current if note.unreached && note.limited.is_some() => (
-            "Couldn\u{2019}t look for a new version".into(),
+            "Não foi possível procurar uma nova versão".into(),
             limited_words(note.limited.unwrap_or(0), now),
-            Some("Check now"),
+            Some("Verificar agora"),
         ),
         Updating::Current if note.unreached => (
-            "Couldn\u{2019}t look for a new version".into(),
+            "Não foi possível procurar uma nova versão".into(),
             Why::Network.words().into(),
-            Some("Check now"),
+            Some("Verificar agora"),
         ),
         Updating::Current if note.at == 0 => (
-            "Not checked yet".into(),
+            "Ainda não verificado".into(),
             if on {
-                "Isle asks GitHub once a day".into()
+                "O Isle consulta o GitHub uma vez por dia".into()
             } else {
-                "Isle isn\u{2019}t looking for new versions on its own".into()
+                "O Isle não procura novas versões sozinho".into()
             },
-            Some("Check now"),
+            Some("Verificar agora"),
         ),
         Updating::Current => (
-            "You\u{2019}re up to date".into(),
+            "Você está na versão mais recente".into(),
             format!(
-                "Checked {}{}",
+                "Verificado {}{}",
                 checked_when(note.at, now, offset),
                 if on {
                     ""
                 } else {
-                    "; Isle isn\u{2019}t looking on its own"
+                    "; o Isle não procura sozinho"
                 }
             ),
-            Some("Check now"),
+            Some("Verificar agora"),
         ),
     }
 }
@@ -152,8 +152,8 @@ fn checked_when(at: u64, now: u64, offset: i64) -> String {
     let local = |secs: u64| (secs as i64).saturating_add(offset);
     let day = |secs: u64| local(secs).div_euclid(86_400);
     match day(now) - day(at) {
-        days if days <= 0 => "today".into(),
-        1 => "yesterday".into(),
+        days if days <= 0 => "hoje".into(),
+        1 => "ontem".into(),
         _ => {
             let (_, day, month) = crate::clips::civil(local(at).saturating_mul(1000));
             format!("{day} {}", MONTHS[(month.clamp(1, 12) - 1) as usize])
@@ -161,7 +161,7 @@ fn checked_when(at: u64, now: u64, offset: i64) -> String {
     }
 }
 
-/// How soon "Check now" may ask GitHub again (it allows 60 looks an hour from one address, shared with everything
+/// How soon "Verificar agora" may ask GitHub again (it allows 60 looks an hour from one address, shared with everything
 /// else there): within it, Settings says what the last look found.
 pub const LOOK_NOW_EVERY: u64 = 60;
 
@@ -189,51 +189,51 @@ mod tests {
         let offset = 7 * 3600;
         let row = |note: &UpdateNote, on| update_row(note, on, now, offset);
         let mut note = UpdateNote::default();
-        assert_eq!(row(&note, true).0, "Not checked yet");
-        assert_eq!(row(&note, true).2, Some("Check now"));
+        assert_eq!(row(&note, true).0, "Ainda não verificado");
+        assert_eq!(row(&note, true).2, Some("Verificar agora"));
         note.at = now - 3600;
         assert_eq!(
             row(&note, true),
             (
-                "You\u{2019}re up to date".into(),
-                "Checked today".into(),
-                Some("Check now")
+                "Você está na versão mais recente".into(),
+                "Verificado hoje".into(),
+                Some("Verificar agora")
             )
         );
         // 18:00 here the day before.
         note.at = now - 25 * 3600;
-        assert_eq!(row(&note, true).1, "Checked yesterday");
+        assert_eq!(row(&note, true).1, "Verificado ontem");
         note.at = now - 10 * 86_400;
-        assert_eq!(row(&note, true).1, "Checked 19 Nov");
-        assert!(row(&note, false).1.ends_with("looking on its own"));
+        assert_eq!(row(&note, true).1, "Verificado 19 nov");
+        assert!(row(&note, false).1.ends_with("procura sozinho"));
         note.unreached = true;
-        assert_eq!(row(&note, true).0, "Couldn\u{2019}t look for a new version");
-        assert!(row(&note, true).1.contains("internet connection"));
+        assert_eq!(row(&note, true).0, "Não foi possível procurar uma nova versão");
+        assert!(row(&note, true).1.contains("conexão com a internet"));
         // Turned away for GitHub's limit: said so, with when to try again, not the internet connection.
         note.limited = Some(now + 23 * 60 - 10);
         let (title, why, button) = row(&note, true);
-        assert_eq!(title, "Couldn\u{2019}t look for a new version");
-        assert!(why.starts_with("GitHub limits how often"), "{why}");
-        assert!(why.ends_with("Try again in 23 minutes"), "{why}");
-        assert_eq!(button, Some("Check now"));
+        assert_eq!(title, "Não foi possível procurar uma nova versão");
+        assert!(why.starts_with("O GitHub limita quantas vezes"), "{why}");
+        assert!(why.ends_with("Tente de novo em 23 minutos"), "{why}");
+        assert_eq!(button, Some("Verificar agora"));
         note.limited = Some(0);
-        assert!(row(&note, true).1.ends_with("in an hour"));
+        assert!(row(&note, true).1.ends_with("em uma hora"));
         note.limited = Some(now - 5);
-        assert!(row(&note, true).1.ends_with("Try again now"));
+        assert!(row(&note, true).1.ends_with("Tente de novo agora"));
         note.limited = None;
         note.looking = true;
         assert_eq!(row(&note, true).2, None);
         note.updating = Updating::Out("1.9.0".into());
         assert_eq!(
             (row(&note, true).0.as_str(), row(&note, true).2),
-            ("Isle 1.9.0 is out", Some("Update"))
+            ("O Isle 1.9.0 saiu", Some("Atualizar"))
         );
         note.updating = Updating::Downloading("1.9.0".into());
         assert_eq!(row(&note, true).2, None);
         note.updating = Updating::Failed("1.9.0".into(), Why::Damaged);
         let (title, why, button) = row(&note, true);
-        assert_eq!(title, "Couldn\u{2019}t update to Isle 1.9.0");
-        assert!(why.starts_with("The download didn"));
-        assert_eq!(button, Some("Try again"));
+        assert_eq!(title, "Não foi possível atualizar para o Isle 1.9.0");
+        assert!(why.starts_with("O download não"));
+        assert_eq!(button, Some("Tentar de novo"));
     }
 }

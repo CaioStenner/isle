@@ -149,7 +149,7 @@ impl Desk for Hands<'_> {
                 command: command.clone(),
                 answer: send,
             });
-            shared.report.activity = format!("Waiting for you: {}\u{2026}", command.title);
+            shared.report.activity = format!("Esperando você: {}\u{2026}", command.title);
         }
         self.tell(OFFER);
         let run = match receive.recv_timeout(APPROVAL) {
@@ -168,7 +168,7 @@ impl Desk for Hands<'_> {
             return Ended::Denied;
         }
         self.out
-            .activity(format!("Running: {}\u{2026}", command.title));
+            .activity(format!("Executando: {}\u{2026}", command.title));
         let outcome = super::super::desk::run(command, self.stop);
         // The island held the keys while it ran: they go back.
         self.tell(OFFER);

@@ -233,7 +233,7 @@ fn read(provider: Provider) -> Found {
         // What it said may name the account: only Isle's own words go in the bug report.
         Err(_) => {
             crate::report::trouble(&format!(
-                "Couldn\u{2019}t list {}\u{2019}s models",
+                "Não foi possível listar os modelos de {}",
                 provider.name()
             ));
             Found::Failed
@@ -297,7 +297,7 @@ fn read_claude() -> Catalog {
 fn refuses_model(provider: Provider, why: &str) -> bool {
     explain(provider, why)
         .error
-        .ends_with("can\u{2019}t use that model")
+        .ends_with("não pode usar esse modelo")
 }
 
 /// What a request `answered`, or, when the AI refused its model, the answer to it asked `again` once with the plan's

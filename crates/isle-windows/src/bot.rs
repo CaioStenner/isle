@@ -205,10 +205,10 @@ static SHAPES: LazyLock<Vec<Shape>> = LazyLock::new(|| {
     let t = &*TRIG;
     let angle = |i: usize| i as f64 / SAMPLES as f64 * 2.0 * PI;
     let mut shapes = vec![
-        round("circle", "Circle", WHOLE, [1.0; SAMPLES]),
+        round("circle", "Círculo", WHOLE, [1.0; SAMPLES]),
         round(
             "pebble",
-            "Pebble",
+            "Seixo",
             Fit {
                 y: -0.03,
                 size: 0.94,
@@ -235,7 +235,7 @@ static SHAPES: LazyLock<Vec<Shape>> = LazyLock::new(|| {
         ),
         round(
             "capsule",
-            "Capsule",
+            "Cápsula",
             Fit {
                 size: 0.95,
                 ..WHOLE
@@ -247,7 +247,7 @@ static SHAPES: LazyLock<Vec<Shape>> = LazyLock::new(|| {
         ),
         round(
             "cloud",
-            "Cloud",
+            "Nuvem",
             Fit {
                 y: 0.15,
                 size: 0.9,
@@ -266,7 +266,7 @@ static SHAPES: LazyLock<Vec<Shape>> = LazyLock::new(|| {
         ),
         round(
             "hexagon",
-            "Hexagon",
+            "Hexágono",
             Fit {
                 size: 0.95,
                 ..WHOLE
@@ -275,7 +275,7 @@ static SHAPES: LazyLock<Vec<Shape>> = LazyLock::new(|| {
         ),
         round(
             "drop",
-            "Drop",
+            "Gota",
             Fit {
                 y: 0.28,
                 size: 0.68,
@@ -288,7 +288,7 @@ static SHAPES: LazyLock<Vec<Shape>> = LazyLock::new(|| {
         ),
         round(
             "ghost",
-            "Ghost",
+            "Fantasma",
             Fit {
                 y: 0.02,
                 size: 0.9,
@@ -360,7 +360,7 @@ fn mascots(js: &str) -> Vec<Shape> {
             });
             Some(Shape {
                 id: (*id).into(),
-                label: m["label"].as_str().unwrap_or(id).into(),
+                label: pt_label(m["label"].as_str().unwrap_or(id)).into(),
                 outline,
                 eyes: Fit {
                     x: eyes.get("x").map_or(0.0, number),
@@ -469,19 +469,19 @@ pub struct Color {
 pub const COLORS: [Color; 11] = [
     Color {
         id: "cloud",
-        label: "Cloud",
+        label: "Nuvem",
         body: "#f5f5f8",
         glow: ["", "", ""],
     },
     Color {
         id: "ink",
-        label: "Ink",
+        label: "Tinta",
         body: "#2a2a33",
         glow: ["#7f8cff", "#b9c2ff", "#5fb4ff"],
     },
     Color {
         id: "peach",
-        label: "Peach",
+        label: "Pêssego",
         body: "#ffb48f",
         glow: ["#ff7a59", "#ffb36b", "#ff8fa3"],
     },
@@ -493,43 +493,43 @@ pub const COLORS: [Color; 11] = [
     },
     Color {
         id: "amber",
-        label: "Amber",
+        label: "Âmbar",
         body: "#ffc94a",
         glow: ["#ff9f0a", "#ffd60a", "#ff7a2f"],
     },
     Color {
         id: "mint",
-        label: "Mint",
+        label: "Menta",
         body: "#63e2ad",
         glow: ["#30d158", "#5fe0c0", "#b4f05a"],
     },
     Color {
         id: "teal",
-        label: "Teal",
+        label: "Verde-azulado",
         body: "#2fc6b8",
         glow: ["#30c8d8", "#30d1a0", "#4f9dff"],
     },
     Color {
         id: "sky",
-        label: "Sky",
+        label: "Céu",
         body: "#5eaaff",
         glow: ["#4f7dff", "#3fb6ff", "#6fe3ff"],
     },
     Color {
         id: "lavender",
-        label: "Lavender",
+        label: "Lavanda",
         body: "#ab8eff",
         glow: ["#8f66ff", "#c77dff", "#5e7bff"],
     },
     Color {
         id: "rose",
-        label: "Rose",
+        label: "Rosa",
         body: "#ff80b8",
         glow: ["#ff5fa2", "#c86bff", "#ff8a7a"],
     },
     Color {
         id: "graphite",
-        label: "Graphite",
+        label: "Grafite",
         body: "#8f909c",
         glow: ["#a0a8c0", "#d6dae6", "#7d8bb0"],
     },
@@ -1554,7 +1554,7 @@ mod tests {
         }
         // The objects as botMascots.js has them, read from the file itself.
         let cat = shape("cat");
-        assert_eq!(cat.label, "Cat");
+        assert_eq!(cat.label, "Gato");
         assert_eq!(
             cat.eyes,
             Fit {
@@ -1567,7 +1567,7 @@ mod tests {
         let natural = cat.natural.as_ref().unwrap();
         assert_eq!(to_hex(natural.face), "#f4a650");
         assert_eq!(natural.parts.len(), 3);
-        assert_eq!(shape("witch-hat").label, "Witch hat");
+        assert_eq!(shape("witch-hat").label, "Chapéu de bruxa");
         assert_eq!(shape("star").natural.as_ref().unwrap().parts.len(), 0);
         assert_eq!(shape("no-such").id, "circle");
     }
@@ -1703,5 +1703,37 @@ mod tests {
         assert_eq!(value["a"]["b"], "x");
         assert_eq!(value["a"]["c-d"][1], 2);
         assert_eq!(value["e"], -0.5);
+    }
+}
+
+/// A mascot's name in Portuguese: botMascots.js, which GNOME shares, names them in English.
+fn pt_label(label: &str) -> &str {
+    match label {
+        "Circle" => "Círculo",
+        "Pebble" => "Seixo",
+        "Squircle" => "Squircle",
+        "Capsule" => "Cápsula",
+        "Cloud" => "Nuvem",
+        "Hexagon" => "Hexágono",
+        "Drop" => "Gota",
+        "Ghost" => "Fantasma",
+        "Cat" => "Gato",
+        "Bunny" => "Coelho",
+        "Bull" => "Touro",
+        "Star" => "Estrela",
+        "Shield" => "Escudo",
+        "Rocket" => "Foguete",
+        "Speech bubble" => "Balão de fala",
+        "Light bulb" => "Lâmpada",
+        "Brain" => "Cérebro",
+        "Book" => "Livro",
+        "Mug" => "Caneca",
+        "Magnifier" => "Lupa",
+        "Controller" => "Controle",
+        "Witch hat" => "Chapéu de bruxa",
+        "Paint brush" => "Pincel",
+        "Sprout" => "Broto",
+        "Watering can" => "Regador",
+        other => other,
     }
 }

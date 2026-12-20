@@ -604,7 +604,7 @@ fn assistant(settings: &Settings) -> Vec<Group> {
         Row {
             key: Key::AboutAi(5),
             title: "O que sai deste computador",
-            subtitle: "O que você pergunta, e o que deixa ela ver acima, vai para a IA que você escolheu, e para mais nenhum lugar",
+            subtitle: "O que você pergunta e deixa ela ver vai para a IA escolhida, e para mais nenhum lugar",
             control: Control::Note,
         },
     ];
@@ -642,7 +642,7 @@ fn assistant(settings: &Settings) -> Vec<Group> {
                     subtitle: if offered.len() > 1 {
                         "Qual IA responde, com a sua conta"
                     } else {
-                        "Instale o Claude Code, o Codex ou o Antigravity (agy) e entre na conta"
+                        "Instale o Claude Code, o Codex ou o Antigravity e entre"
                     },
                     control: Control::Choice(provider_names(&offered, automatic)),
                 },
@@ -655,7 +655,7 @@ fn assistant(settings: &Settings) -> Vec<Group> {
                 Row {
                     key: Key::KeepChat,
                     title: "Manter a conversa",
-                    subtitle: "No máximo um dia; depois ela é apagada, junto com a cópia da IA",
+                    subtitle: "No máximo um dia; depois é apagada, com a cópia da IA",
                     control: Control::Choice(&KEEP_NAMES),
                 },
                 // Clickable only while there is one (prefs.js's `clearChat`).
@@ -785,7 +785,7 @@ fn about(settings: &Settings) -> Vec<Group> {
                 Row {
                     key: Key::CheckUpdates,
                     title: "Procurar novas versões",
-                    subtitle: "Uma vez por dia, no GitHub; o Isle avisa quando há uma e atualiza com um clique",
+                    subtitle: "Uma vez por dia, no GitHub; o Isle avisa e atualiza com um clique",
                     control: Control::Switch,
                 },
             ],
@@ -1193,7 +1193,7 @@ fn listed(section: Section, settings: &Settings) -> Vec<Group> {
                     rows: vec![Row {
                         key: Key::WorldClocks,
                         title: "Mostrar relógios do mundo",
-                        subtitle: "Relógios adicionais do Windows, sob os eventos do dia; clique neles para ver mais",
+                        subtitle: "Relógios extras do Windows, sob os eventos do dia; clique para mais",
                         control: Control::Switch,
                     }],
                 },
@@ -1257,7 +1257,7 @@ fn listed(section: Section, settings: &Settings) -> Vec<Group> {
                     key: Key::FocusDnd,
                     title: "Não incomodar durante o foco",
                     // Windows lets an app switch its Do Not Disturb only with a token from Microsoft (see focus.rs).
-                    subtitle: "Os alertas do Isle esperam durante as sessões de foco; apps não podem ligar o do Windows",
+                    subtitle: "Os alertas do Isle esperam durante o foco; apps não ligam o do Windows",
                     control: Control::Switch,
                 }],
             },
@@ -1317,7 +1317,7 @@ fn listed(section: Section, settings: &Settings) -> Vec<Group> {
                 music.push(Row {
                     key: Key::LyricsNetease,
                     title: "Letras também da NetEase",
-                    subtitle: "Quando o LRCLIB não tem; envia o título e o artista da música para music.163.com",
+                    subtitle: "Quando o LRCLIB não tem; envia título e artista a music.163.com",
                     control: Control::Switch,
                 });
             }
@@ -1478,7 +1478,7 @@ fn page_rows() -> Vec<Row> {
         Row {
             key: Key::PageTab("shelf"),
             title: "Prateleira",
-            subtitle: "Histórico da área de transferência, a bandeja de arquivos e o compartilhamento com o celular",
+            subtitle: "Histórico, bandeja de arquivos e compartilhamento com o celular",
             control: Control::Ordered,
         },
         Row {
@@ -1496,13 +1496,13 @@ fn page_rows() -> Vec<Row> {
         Row {
             key: Key::DevicesPage,
             title: "Dispositivos",
-            subtitle: "Dispositivos Bluetooth e a bateria deles, enquanto um está conectado",
+            subtitle: "Dispositivos Bluetooth e a bateria, enquanto um está conectado",
             control: Control::Ordered,
         },
         Row {
             key: Key::UsageEnabled,
             title: "Uso de IA",
-            subtitle: "Os limites dos seus planos de IA, e avisos quando um se aproxima do fim",
+            subtitle: "Limites dos seus planos de IA e avisos perto do fim",
             control: Control::Ordered,
         },
     ]
@@ -2379,8 +2379,8 @@ mod tests {
                 .unwrap()
         };
         let update = row(Section::About, Key::Update);
-        assert_eq!(update.title, "Isle 9.9.9 is out");
-        assert_eq!(update.control, Control::Button("Update"));
+        assert_eq!(update.title, "O Isle 9.9.9 saiu");
+        assert_eq!(update.control, Control::Button("Atualizar"));
         assert_eq!(
             row(Section::About, Key::BugReport).control,
             Control::Button("Copiar")
@@ -2652,7 +2652,7 @@ mod tests {
         assert_eq!(set(37).top_bar_opacity, 35);
         assert_eq!(set(100).top_bar_opacity, 100);
         assert_eq!(top_bar_words(0), "Vidro transparente");
-        assert_eq!(top_bar_words(35), "35% black");
+        assert_eq!(top_bar_words(35), "35% preto");
         assert_eq!(top_bar_words(100), "A ilha se mistura com a barra");
     }
 
@@ -2806,20 +2806,26 @@ mod tests {
             clock_format: ClockFormat::Twelve,
             ..Settings::default()
         };
+        let mut too_long: Vec<String> = Vec::new();
         for settings in [Settings::default(), shown] {
             for section in SECTIONS {
                 for group in groups(section, &settings) {
                     for row in &group.rows {
                         let length = row.subtitle.chars().count();
-                        assert!(
-                            length <= most(&row.control),
-                            "{}: {length} letters, \"{}\"",
-                            row.title,
-                            row.subtitle
-                        );
+                        if length > most(&row.control) {
+                            too_long.push(format!(
+                                "{}: {length}/{} letters, \"{}\"",
+                                row.title,
+                                most(&row.control),
+                                row.subtitle
+                            ));
+                        }
                     }
                 }
             }
         }
+        too_long.sort();
+        too_long.dedup();
+        assert!(too_long.is_empty(), "{}", too_long.join("\n"));
     }
 }

@@ -18,7 +18,7 @@ const QUIET: usize = 2;
 const CODE_RADIUS: f64 = 10.0;
 const CODE_SPACING: f64 = 16.0;
 /// Phones asking shown at once, and rows of any kind (MAX_ASKS_SHOWN, MAX_ROWS); a phone taken off or gone says so
-/// this long, then fades (LEAVING_MS, FADE_MS); "Copied" stays this long on its button (COPIED_MS).
+/// this long, then fades (LEAVING_MS, FADE_MS); "Copiado" stays this long on its button (COPIED_MS).
 const MAX_ASKS: usize = 2;
 const MAX_ROWS: usize = 3;
 const LEAVING: Duration = Duration::from_millis(3000);
@@ -203,7 +203,7 @@ impl PhoneView {
         })
     }
 
-    /// When a row begins to fade, or "Copied" gives its button back.
+    /// When a row begins to fade, or "Copiado" gives its button back.
     pub fn wake_in(&self, now: Instant) -> Option<Duration> {
         let fades = self.leaving.iter().map(|leaving| leaving.since + LEAVING);
         let gone = self

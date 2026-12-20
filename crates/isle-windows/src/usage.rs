@@ -70,7 +70,7 @@ pub struct Provider {
     pub windows: Vec<Window>,
     /// When the numbers were read; 0 when never.
     pub updated_ms: i64,
-    /// Why the numbers may be old ("Open Claude Code to refresh its sign-in"); empty when fresh.
+    /// Why the numbers may be old ("Abra o Claude Code para renovar o login"); empty when fresh.
     pub note: String,
     /// With no limits to show, why ("Install Antigravity (agy)…"); empty for the page's own words.
     #[serde(skip_serializing_if = "String::is_empty")]
@@ -129,10 +129,10 @@ impl Failure {
     /// What Claude's card says, under the last numbers.
     pub fn claude_note(self) -> &'static str {
         match self {
-            Failure::NeedsRefresh => "Open Claude Code to refresh its sign-in",
-            Failure::SignIn => "Sign in again with Claude Code",
-            Failure::Offline => "Offline; showing the last numbers",
-            Failure::Busy => "Could not reach Claude; showing the last numbers",
+            Failure::NeedsRefresh => "Abra o Claude Code para renovar o login",
+            Failure::SignIn => "Entre de novo com o Claude Code",
+            Failure::Offline => "Sem conexão; mostrando os últimos números",
+            Failure::Busy => "Não foi possível acessar o Claude; mostrando os últimos números",
         }
     }
 
@@ -312,7 +312,7 @@ impl Reader {
                 // The others show at once: agy may take a few seconds. With no numbers yet, its card says it is
                 // being read, not that it waits for the page.
                 let reading = Provider {
-                    empty: "Reading from Antigravity…".into(),
+                    empty: "Lendo do Antigravity…".into(),
                     ..agy_shell()
                 };
                 let cards = if self.agy.iter().any(|card| card.updated_ms > 0) {
@@ -379,7 +379,7 @@ impl Reader {
             // by themselves once it is (isled's `agy_unavailable`).
             if config.agy {
                 providers.push(Provider {
-                    empty: "Install Antigravity (agy) to read its limits".into(),
+                    empty: "Instale o Antigravity (agy) para ler os limites dele".into(),
                     ..agy_shell()
                 });
             }
@@ -703,7 +703,7 @@ pub fn claude_plan(credentials: &Value, state: &Value) -> String {
     }
 }
 
-/// The limits Claude reports for this plan, in its order: "5 hours", "Week", "Week · Opus"…
+/// The limits Claude reports for this plan, in its order: "5 hours", "Semana", "Semana · Opus"…
 pub fn claude_windows(response: &Value) -> Vec<Window> {
     if let Some(limits) = response["limits"].as_array() {
         return limits
@@ -711,7 +711,7 @@ pub fn claude_windows(response: &Value) -> Vec<Window> {
             .filter_map(|limit| {
                 let label = match limit["group"].as_str().or(limit["kind"].as_str())? {
                     "session" => "5 hours".to_owned(),
-                    "weekly" | "weekly_all" | "weekly_scoped" => "Week".to_owned(),
+                    "weekly" | "weekly_all" | "weekly_scoped" => "Semana".to_owned(),
                     other => title_case(other),
                 };
                 let model = limit["scope"]["model"]["display_name"]
@@ -728,8 +728,8 @@ pub fn claude_windows(response: &Value) -> Vec<Window> {
     // The older shape: one object per window.
     [
         ("five_hour", "5 hours"),
-        ("seven_day", "Week"),
-        ("seven_day_opus", "Week · Opus"),
+        ("seven_day", "Semana"),
+        ("seven_day_opus", "Semana · Opus"),
     ]
     .iter()
     .filter_map(|(key, label)| {
@@ -883,7 +883,7 @@ pub fn codex_limits(file: &Path) -> Option<Provider> {
     Some(Provider {
         windows: codex_windows(&limits),
         updated_ms: if at > 0 { at } else { modified },
-        note: "As of Codex’s last use".into(),
+        note: "Desde o último uso do Codex".into(),
         ..shell(
             "codex",
             "ChatGPT",
@@ -926,14 +926,14 @@ fn codex_windows(limits: &Value) -> Vec<Window> {
         .collect()
 }
 
-/// A window of `minutes` as people say it: "5 hours", "Week", "30 days".
+/// A window of `minutes` as people say it: "5 hours", "Semana", "30 days".
 fn window_label(minutes: i64) -> String {
     match minutes {
         300 => "5 hours".to_owned(),
-        10080 => "Week".to_owned(),
+        10080 => "Semana".to_owned(),
         m if m > 0 && m % 1440 == 0 => format!("{} days", m / 1440),
         m if m > 0 => format!("{} hours", (m + 30) / 60),
-        _ => "Limit".to_owned(),
+        _ => "Limite".to_owned(),
     }
 }
 
@@ -1006,9 +1006,9 @@ fn agy_window(bucket: &Value) -> Option<Window> {
     }
     let label = match bucket["window"].as_str().unwrap_or_default() {
         "5h" => "5 hours".to_owned(),
-        "weekly" => "Week".to_owned(),
+        "weekly" => "Semana".to_owned(),
         "daily" => "Day".to_owned(),
-        "" => "Limit".to_owned(),
+        "" => "Limite".to_owned(),
         other => title_case(other),
     };
     Some(Window {
@@ -1022,10 +1022,10 @@ fn agy_window(bucket: &Value) -> Option<Window> {
 /// run with no arguments).
 pub fn agy_note(why: AgyError) -> &'static str {
     match why {
-        AgyError::NeedsUpdate => "Update Antigravity (agy) to 1.1.11 or newer",
-        AgyError::SignIn => "Run agy in a terminal to sign in to Antigravity",
-        AgyError::Offline => "Offline; open this page again in a few minutes",
-        AgyError::Busy => "Antigravity didn’t answer; open this page again in a few minutes",
+        AgyError::NeedsUpdate => "Atualize o Antigravity (agy) para a versão 1.1.11 ou mais nova",
+        AgyError::SignIn => "Execute agy em um terminal para entrar no Antigravity",
+        AgyError::Offline => "Sem conexão; abra esta página de novo em alguns minutos",
+        AgyError::Busy => "O Antigravity não respondeu; abra esta página de novo em alguns minutos",
     }
 }
 
@@ -1127,7 +1127,7 @@ pub fn share_agy_sign_in(user: &Path, isle: &Path) {
 /// Antigravity before its first numbers.
 pub fn agy_shell() -> Provider {
     Provider {
-        empty: "Read from Antigravity when this page opens, at most every 30 minutes".into(),
+        empty: "Lido do Antigravity quando esta página abre, no máximo a cada 30 minutos".into(),
         ..shell("agy", "Antigravity", String::new())
     }
 }
@@ -1439,7 +1439,7 @@ pub fn grouped(providers: &[Provider]) -> Vec<Provider> {
             })?;
             let window = match most.label.as_str() {
                 "5 hours" => "5h",
-                "Week" => "wk",
+                "Semana" => "wk",
                 "Day" => "day",
                 other => other,
             };
@@ -1517,38 +1517,38 @@ pub fn resets(ms: i64, short: bool, now: i64) -> String {
     if short || minutes < 1 {
         format!("{}{left}", if short { "" } else { "resets " })
     } else {
-        format!("resets in {left}")
+        format!("renova em {left}")
     }
 }
 
-/// Whether a provider's note says how old Codex's numbers are ("As of Codex’s last use") rather than what is wrong.
+/// Whether a provider's note says how old Codex's numbers are ("Desde o último uso do Codex") rather than what is wrong.
 pub fn from_codex(note: &str) -> bool {
-    note.starts_with("As of")
+    note.starts_with("Desde o")
 }
 
 /// "Updated 14:32", or "From Codex, 14:32" for numbers as of Codex's last use; `when` is the time, and on another
 /// day its name ("Mon 14:32"; usage.js's `updated`).
 pub fn updated(when: &str, from_codex: bool) -> String {
     if from_codex {
-        format!("From Codex, {when}")
+        format!("Do Codex, {when}")
     } else {
-        format!("Updated {when}")
+        format!("Atualizado {when}")
     }
 }
 
-/// "5 hours" is a "5-hour limit", "Week · Opus" a "Weekly Opus limit" (alerts.js's `limitName`).
+/// "5 hours" is a "Limite de 5 horas", "Semana · Opus" a "Weekly Opus limit" (alerts.js's `limitName`).
 pub fn limit_name(window: &str) -> String {
     if window == "5 hours" {
-        return "5-hour limit".into();
+        return "Limite de 5 horas".into();
     }
     let (span, model) = match window.split_once(" · ") {
         Some((span, model)) => (span, Some(model)),
         None => (window, None),
     };
-    let kind = if span == "Week" { "Weekly" } else { span };
+    let kind = if span == "Semana" { "semanal" } else { span };
     match model {
-        Some(model) => format!("{kind} {model} limit"),
-        None => format!("{kind} limit"),
+        Some(model) => format!("Limite {kind} {model}"),
+        None => format!("Limite {kind}"),
     }
 }
 
@@ -1570,7 +1570,7 @@ pub fn alert_plan(provider: &str) -> Option<&'static str> {
 /// A usage alert's line: "5-hour limit · resets 14:32", `when` the reset as the alert says it, if known.
 pub fn alert_subtitle(window: &str, when: Option<&str>) -> String {
     match when {
-        Some(when) => format!("{} · resets {when}", limit_name(window)),
+        Some(when) => format!("{} · renova {when}", limit_name(window)),
         None => limit_name(window),
     }
 }
@@ -1701,7 +1701,7 @@ mod tests {
             .iter()
             .map(|w| (w.label.as_str(), w.percent))
             .collect();
-        assert_eq!(gemini, [("5 hours", 0.0), ("Week", 25.0)]);
+        assert_eq!(gemini, [("5 hours", 0.0), ("Semana", 25.0)]);
         assert_eq!(cards[0].windows[1].resets_at_ms, 1_795_924_305_000);
         assert_eq!(
             agy_cards(&json!({"command": {"data": {"groups": []}}}), 0),
@@ -1774,7 +1774,7 @@ mod tests {
         assert!(!Heard::new(agy_signing_in).hear(b"{\"status\":\"SUCCESS\"}"));
         assert_eq!(
             agy_note(AgyError::SignIn),
-            "Run agy in a terminal to sign in to Antigravity"
+            "Execute agy em um terminal para entrar no Antigravity"
         );
         let _ = std::fs::remove_dir_all(&home);
     }
@@ -1825,7 +1825,7 @@ mod tests {
         let codex = codex_live(&pro, 0);
         assert_eq!(codex.plan, "Pro");
         let labels: Vec<&str> = codex.windows.iter().map(|w| w.label.as_str()).collect();
-        assert_eq!(labels, ["5 hours", "Week"]);
+        assert_eq!(labels, ["5 hours", "Semana"]);
         assert_eq!(
             codex_token(&json!({"tokens": {"access_token": "t", "account_id": "a"}})),
             Some(("t".into(), Some("a".into())))
@@ -1843,14 +1843,14 @@ mod tests {
             (windows[0].label.as_str(), windows[0].percent),
             ("5 hours", 21.0)
         );
-        assert_eq!(windows[1].label, "Week · Opus");
+        assert_eq!(windows[1].label, "Semana · Opus");
         let older = json!({"five_hour": {"utilization": 4.0}, "seven_day": {"utilization": 31.5},
             "seven_day_opus": null});
         let labels: Vec<String> = claude_windows(&older)
             .into_iter()
             .map(|w| w.label)
             .collect();
-        assert_eq!(labels, ["5 hours", "Week"]);
+        assert_eq!(labels, ["5 hours", "Semana"]);
         let sign_in = r#"{"claudeAiOauth": {"accessToken": "t", "expiresAt": 2000, "subscriptionType": "max"}}"#;
         assert_eq!(claude_token(sign_in, 1_000), Ok("t".into()));
         assert_eq!(claude_token(sign_in, 3_000), Err(Failure::NeedsRefresh));
@@ -1950,7 +1950,7 @@ mod tests {
         // Antigravity's pools say whose they are.
         let pool = vec![Provider {
             windows: vec![Window {
-                label: "Week".into(),
+                label: "Semana".into(),
                 percent: 90.0,
                 resets_at_ms: 0,
             }],
@@ -2034,14 +2034,14 @@ mod tests {
     fn the_page_words_are_gnome_s() {
         let now = 1_000_000_000;
         let min = 60_000;
-        assert_eq!(resets(now + 80 * min, false, now), "resets in 1h 20m");
+        assert_eq!(resets(now + 80 * min, false, now), "renova em 1h 20m");
         assert_eq!(
             resets(now + (2 * 1440 + 300) * min, false, now),
-            "resets in 2d 5h"
+            "renova em 2d 5h"
         );
-        assert_eq!(resets(now + 12 * min, false, now), "resets in 12m");
-        assert_eq!(resets(now + 60 * min, false, now), "resets in 1h");
-        assert_eq!(resets(now + 1440 * min, false, now), "resets in 1d");
+        assert_eq!(resets(now + 12 * min, false, now), "renova em 12m");
+        assert_eq!(resets(now + 60 * min, false, now), "renova em 1h");
+        assert_eq!(resets(now + 1440 * min, false, now), "renova em 1d");
         assert_eq!(resets(now + 80 * min, true, now), "1h 20m");
         assert_eq!(resets(now - min, false, now), "resets soon");
         assert_eq!(resets(now, true, now), "soon");
@@ -2049,19 +2049,19 @@ mod tests {
         assert_eq!(level(94.4, 80.0, 95.0), (94, Level::Warn));
         assert_eq!(level(120.0, 80.0, 95.0), (100, Level::Critical));
         assert_eq!(level(-3.0, 80.0, 95.0), (0, Level::Normal));
-        assert_eq!(limit_name("5 hours"), "5-hour limit");
-        assert_eq!(limit_name("Week · Opus"), "Weekly Opus limit");
-        assert_eq!(limit_name("Month"), "Month limit");
+        assert_eq!(limit_name("5 hours"), "Limite de 5 horas");
+        assert_eq!(limit_name("Semana · Opus"), "Limite semanal Opus");
+        assert_eq!(limit_name("Month"), "Limite Month");
         assert_eq!(
-            alert_subtitle("Week", Some("Mon 9:00")),
-            "Weekly limit · resets Mon 9:00"
+            alert_subtitle("Semana", Some("Mon 9:00")),
+            "Limite semanal · renova Mon 9:00"
         );
         assert_eq!(alert_plan("Antigravity Claude and GPT"), Some("agy"));
         assert_eq!(alert_plan("ChatGPT"), Some("codex"));
         assert_eq!(alert_plan("Someone"), None);
-        assert_eq!(updated("14:32", false), "Updated 14:32");
-        assert_eq!(updated("Mon 14:32", true), "From Codex, Mon 14:32");
-        assert!(from_codex("As of Codex’s last use"));
+        assert_eq!(updated("14:32", false), "Atualizado 14:32");
+        assert_eq!(updated("Mon 14:32", true), "Do Codex, Mon 14:32");
+        assert!(from_codex("Desde o último uso do Codex"));
     }
 
     #[test]
@@ -2175,7 +2175,7 @@ mod tests {
         assert_eq!(failed.usage.providers[0].windows[0].percent, 90.0);
         assert_eq!(
             failed.usage.providers[0].note,
-            "Offline; showing the last numbers"
+            "Sem conexão; mostrando os últimos números"
         );
         // Locked: nothing asked.
         reader.asked_claude = None;
@@ -2205,7 +2205,7 @@ mod tests {
             .find(|card| card.id == "agy")
             .expect("Antigravity's card stays while it is on");
         assert!(card.windows.is_empty());
-        assert_eq!(card.empty, "Install Antigravity (agy) to read its limits");
+        assert_eq!(card.empty, "Instale o Antigravity (agy) para ler os limites dele");
         // Off in Settings: no card.
         let off = reader.step(
             &mut io,

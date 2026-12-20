@@ -53,7 +53,7 @@ const CONTENT_END: f64 = 6.0;
 /// (`.isle-reminder-strike`).
 const LINE: f64 = 1.0;
 const STRIKE: f64 = 1.5;
-/// "No reminders" sits this much lower than the middle (`.isle-reminders-empty`'s padding-top).
+/// "Sem lembretes" sits this much lower than the middle (`.isle-reminders-empty`'s padding-top).
 const EMPTY_TOP: f64 = 22.0;
 /// The list fades out over this much at an edge that scrolls on (`.isle-reminder-scroll`'s -st-vfade-offset).
 const FADE: f64 = 14.0;

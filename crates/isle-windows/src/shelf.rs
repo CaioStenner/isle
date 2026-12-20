@@ -59,21 +59,21 @@ pub fn files_hint(state: &HintState) -> (String, bool) {
         // An empty shelf's drop zone says it all itself.
         String::new()
     } else if refusal == Some(Refusal::Local) {
-        "Only files on this computer".into()
+        "Só arquivos deste computador".into()
     } else if refusal.is_some() && full {
-        "Full \u{b7} remove a file first".into()
+        "Cheia \u{b7} remova um arquivo antes".into()
     } else if refusal.is_some() {
-        format!("Only {} more fit", CAPACITY.saturating_sub(count))
+        format!("Só cabem mais {}", CAPACITY.saturating_sub(count))
     } else if dropping {
         if over {
-            "Release to add it".into()
+            "Solte para adicionar".into()
         } else {
-            "Drop to keep it on the shelf".into()
+            "Solte para guardar na prateleira".into()
         }
     } else if added {
-        "Added \u{b7} click to copy, or drag it into any app".into()
+        "Adicionado \u{b7} clique para copiar, ou arraste para qualquer app".into()
     } else if full {
-        "Full \u{b7} remove a file to add another".into()
+        "Cheia \u{b7} remova um arquivo para adicionar outro".into()
     } else if saves {
         format!("{count} of {CAPACITY} \u{b7} click to copy, \u{2193} to save, or drag out")
     } else {
@@ -90,21 +90,21 @@ pub fn empty_words(
 ) -> (&'static str, &'static str) {
     match (dropping, over, refusal) {
         (true, true, Some(Refusal::Local)) => (
-            "Only files on this computer",
-            "Links and files online can\u{2019}t be kept",
+            "Só arquivos deste computador",
+            "Links e arquivos online não podem ser guardados",
         ),
-        (true, true, Some(Refusal::Room)) => ("Too many files", "The shelf holds six at a time"),
+        (true, true, Some(Refusal::Room)) => ("Arquivos demais", "A prateleira guarda seis por vez"),
         (true, true, None) => (
-            "Release to add it",
-            "Then drag it into any app, or click to copy it",
+            "Solte para adicionar",
+            "Depois arraste para qualquer app, ou clique para copiar",
         ),
         (true, false, _) => (
-            "Drop to add it",
-            "Then drag it into any app, or click to copy it",
+            "Solte para adicionar",
+            "Depois arraste para qualquer app, ou clique para copiar",
         ),
         _ => (
-            "No files on the shelf",
-            "Drop files here, then drag them into any app",
+            "Sem arquivos na prateleira",
+            "Solte arquivos aqui e depois arraste para qualquer app",
         ),
     }
 }
@@ -138,7 +138,7 @@ pub fn load(path: &Path) -> (Shelf, bool, bool) {
 /// The bug report's line for a start that could not read the list (not for later starts that read it, while one
 /// set aside before is kept).
 const UNREAD: &str =
-    "The Shelf\u{2019}s list couldn\u{2019}t be read; its files are kept as they are";
+    "A lista da Prateleira não pôde ser lida; os arquivos continuam como estão";
 
 /// Saves `shelf` at `path`, whole or not at all: written beside it, then moved over it.
 pub fn save(shelf: &Shelf, path: &Path) -> std::io::Result<()> {
@@ -473,34 +473,34 @@ mod tests {
                 count: 6,
                 ..Default::default()
             }),
-            "Full \u{b7} remove a file to add another"
+            "Cheia \u{b7} remova um arquivo para adicionar outro"
         );
         let dropping = HintState {
             count: 4,
             dropping: true,
             ..Default::default()
         };
-        assert_eq!(hint(dropping.clone()), "Drop to keep it on the shelf");
+        assert_eq!(hint(dropping.clone()), "Solte para guardar na prateleira");
         assert_eq!(
             hint(HintState {
                 over: true,
                 ..dropping.clone()
             }),
-            "Release to add it"
+            "Solte para adicionar"
         );
         assert_eq!(
             hint(HintState {
                 refusal: Some(Refusal::Room),
                 ..dropping.clone()
             }),
-            "Only 2 more fit"
+            "Só cabem mais 2"
         );
         assert_eq!(
             hint(HintState {
                 refusal: Some(Refusal::Local),
                 ..dropping.clone()
             }),
-            "Only files on this computer"
+            "Só arquivos deste computador"
         );
         // A refusal only counts while dropping; a sharing error only while not.
         let (text, lit) = files_hint(&HintState {

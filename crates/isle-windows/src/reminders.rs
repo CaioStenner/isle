@@ -94,7 +94,7 @@ pub fn add_todo(list: &mut TodoList, title: &str) -> Result<u64, String> {
 /// What the page says under its field after Enter added nothing there (the field keeps what was typed): the list
 /// is full. Those ticked off today still count until the day is over, so only removing one makes room.
 pub fn add_refused(list: &TodoList) -> Option<&'static str> {
-    (list.items().len() >= MAX_TASKS).then_some("The list is full: remove one to add another")
+    (list.items().len() >= MAX_TASKS).then_some("A lista está cheia: remova um para adicionar outro")
 }
 
 /// Renames to-do `id` (isled's `Todo1.Rename`); whether it was.
@@ -117,12 +117,12 @@ pub fn open(list: &TodoList) -> Vec<TodoItem> {
     open
 }
 
-/// The words in the empty page's middle: "All done" while some were ticked off today, else "No reminders".
+/// The words in the empty page's middle: "Tudo feito" while some were ticked off today, else "Sem lembretes".
 pub fn empty_words(list: &TodoList) -> &'static str {
     if list.items().iter().any(|item| item.done) {
-        "All done"
+        "Tudo feito"
     } else {
-        "No reminders"
+        "Sem lembretes"
     }
 }
 
@@ -170,7 +170,7 @@ mod tests {
         // The page says why under its field, which keeps what was typed; room again, it says nothing.
         assert_eq!(
             add_refused(&list),
-            Some("The list is full: remove one to add another")
+            Some("A lista está cheia: remova um para adicionar outro")
         );
         assert!(list.remove(id));
         assert_eq!(add_refused(&list), None);
@@ -257,14 +257,14 @@ mod tests {
         let first = list.add("First").unwrap();
         let second = list.add("Second").unwrap();
         list.add("Third");
-        assert_eq!(empty_words(&list), "No reminders");
+        assert_eq!(empty_words(&list), "Sem lembretes");
         list.set_done(second, true, 5);
         let titles: Vec<String> = open(&list).into_iter().map(|i| i.title).collect();
         assert_eq!(titles, ["First", "Third"]);
-        assert_eq!(empty_words(&list), "All done");
+        assert_eq!(empty_words(&list), "Tudo feito");
         list.remove(first);
         list.set_done(second, false, 6);
-        assert_eq!(empty_words(&list), "No reminders");
+        assert_eq!(empty_words(&list), "Sem lembretes");
     }
 
     #[test]

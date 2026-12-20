@@ -4,7 +4,7 @@
 use isle_core::pomodoro::{Phase, PomodoroView};
 
 /// The focus session under way, by when it started (epoch ms; 0 when that isn't known), or none (`focusSession`):
-/// a focus phase waiting for "Start focus" after a break is none yet; one paused part way still is.
+/// a focus phase waiting for "Iniciar foco" after a break is none yet; one paused part way still is.
 pub fn session(view: &PomodoroView) -> Option<i64> {
     if view.phase != Phase::Focus {
         return None;
@@ -54,7 +54,7 @@ mod tests {
             session(&view(Phase::Focus, false, None, 1_000_000)),
             Some(0)
         );
-        // Waiting for "Start focus" after a break: not yet.
+        // Waiting for "Iniciar foco" after a break: not yet.
         assert_eq!(session(&view(Phase::Focus, false, None, 1_500_000)), None);
         assert_eq!(
             session(&view(Phase::ShortBreak, true, Some(1), 1_000)),

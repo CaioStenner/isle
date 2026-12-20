@@ -651,7 +651,7 @@ fn button(cx: &Cx, view: &View, rect: Rect) -> f64 {
     1.0 - alpha
 }
 
-/// "Allowed" or "Denied" (or the button's own words), in green or red, with a check or a cross.
+/// "Permitido" or "Negado" (or the button's own words), in green or red, with a check or a cross.
 fn draw_answered(cx: &Cx, answered: &Answered, x: f64, y: f64) {
     let rgb = match (answered.allowed, cx.glass) {
         (true, false) => GREEN,
@@ -746,7 +746,7 @@ impl App {
             decision.answered = Some(Answered {
                 allowed,
                 word: done
-                    .unwrap_or(if allowed { "Allowed" } else { "Denied" })
+                    .unwrap_or(if allowed { "Permitido" } else { "Negado" })
                     .to_owned(),
                 at: Instant::now(),
             });

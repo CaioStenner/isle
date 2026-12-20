@@ -317,7 +317,7 @@ pub fn run() {
             MessageBoxW(
                 None,
                 w!(
-                    "Isle needs Windows 10 or 11.\n\nIsle runs on Windows 11, and on Windows 10 from version 2004. On this computer, Windows is older."
+                    "O Isle precisa do Windows 10 ou 11.\n\nO Isle roda no Windows 11 e no Windows 10 a partir da versão 2004. Neste computador, o Windows é mais antigo."
                 ),
                 w!("Isle"),
                 MB_OK | MB_ICONINFORMATION,
@@ -380,7 +380,7 @@ pub fn run() {
 /// with Windows' own words, rather than gone without a trace.
 fn cannot_start(error: &windows::core::Error) {
     let words = format!(
-        "Isle couldn\u{2019}t start.\n\nWindows said: {} (0x{:08X})\n\nRestarting the computer, or updating its graphics driver, usually helps.",
+        "O Isle não conseguiu iniciar.\n\nO Windows disse: {} (0x{:08X})\n\nReiniciar o computador, ou atualizar o driver de vídeo, costuma ajudar.",
         error.message().trim(),
         error.code().0 as u32,
     );
@@ -428,7 +428,7 @@ unsafe fn start() -> windows::core::Result<App> {
     let (settings, settings_writable) = Settings::load(&settings_path);
     if !settings_writable {
         crate::report::trouble(
-            "The settings couldn\u{2019}t be read; they are not saved until Isle starts again",
+            "Os ajustes não puderam ser lidos; não são salvos até o Isle iniciar de novo",
         );
     }
     let hwnd = unsafe { window()? };
@@ -439,7 +439,7 @@ unsafe fn start() -> windows::core::Result<App> {
     let (timer, whole) = Timer::load(&timer_path);
     if !whole {
         crate::report::trouble(
-            "The timer couldn\u{2019}t be read; it starts from its first lengths",
+            "O timer não pôde ser lido; ele começa pelos tempos iniciais",
         );
     }
     let _ = island.set_timer(
@@ -1403,18 +1403,18 @@ impl App {
                         if self.island.hidden && !self.settings.alerts_over_fullscreen {
                             tray::note(
                                 self.tray.menu_owner(),
-                                &format!("Isle {version} is out"),
-                                "Update from Isle's icon in the notification area, or in Settings.",
+                                &format!("O Isle {version} saiu"),
+                                "Atualize pelo ícone do Isle na área de notificação, ou nos Ajustes.",
                             );
                         } else {
                             self.post(Alert {
                                 key: "update",
                                 motion: Some(crate::motion::IconMotion::Bounce),
                                 lead: Lead::Icon("isle-update-symbolic"),
-                                title: format!("Isle {version} is out"),
-                                subtitle: "Update in a click; your things stay".into(),
+                                title: format!("O Isle {version} saiu"),
+                                subtitle: "Atualize com um clique; suas coisas ficam".into(),
                                 tone: Some(crate::look::GREEN),
-                                action: Some(("Update", Action::Update)),
+                                action: Some(("Atualizar", Action::Update)),
                                 millis: 8000,
                                 ..Default::default()
                             });
@@ -1425,11 +1425,11 @@ impl App {
                         // Why, as Settings says it; Update is offered again there and from the icon.
                         let why = match self.updates.note().updating {
                             crate::updating::Updating::Failed(_, why) => why.words(),
-                            _ => "Try again from Isle\u{2019}s icon in a moment",
+                            _ => "Tente de novo pelo ícone do Isle daqui a pouco",
                         };
                         tray::note(
                             self.tray.menu_owner(),
-                            &format!("Isle {version} didn\u{2019}t install"),
+                            &format!("O Isle {version} não foi instalado"),
                             &format!("{why}."),
                         );
                     }
@@ -1883,7 +1883,7 @@ impl App {
                 if changed {
                     self.timer_changed();
                 }
-                // An alert's "Start break" or "Start focus" is done once pressed.
+                // An alert's "Iniciar pausa" or "Iniciar foco" is done once pressed.
                 if self.island.state == State::Alert {
                     self.alert_done();
                 }
@@ -1910,7 +1910,7 @@ impl App {
     /// The timer changed: saved, shown, and its phase's end awaited.
     fn timer_changed(&mut self) {
         if self.timer.save(&self.timer_path).is_err() {
-            crate::report::trouble("The timer couldn\u{2019}t be saved");
+            crate::report::trouble("O timer não pôde ser salvo");
         }
         let _ = self.island.set_timer(
             &self.graphics,
@@ -2476,7 +2476,7 @@ impl App {
             && self.settings.save(&self.settings_path).is_err()
         {
             // Not written (the file held a moment by a scan or a reader, say): tried again until it is.
-            crate::report::trouble("The settings couldn\u{2019}t be saved; trying again");
+            crate::report::trouble("Os ajustes não puderam ser salvos; tentando de novo");
             self.unsaved = true;
             unsafe {
                 SetTimer(Some(self.island.hwnd), SAVE_TIMER, SAVE_RETRY_MS, None);

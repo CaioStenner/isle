@@ -130,7 +130,7 @@ impl Service {
                 agent,
                 on,
                 error: Some(format!(
-                    "Isle couldn\u{2019}t change {}\u{2019}s settings. Try again.",
+                    "O Isle não conseguiu alterar os ajustes de {}. Tente de novo.",
                     agent.name()
                 )),
             });

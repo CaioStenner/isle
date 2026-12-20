@@ -158,7 +158,7 @@ pub fn landing(home: bool, call: bool, unseen: bool) -> Landing {
 
 /// "+2 more" under a list of `shown` out of `total`; none when all show.
 pub fn more(total: usize, shown: usize) -> Option<String> {
-    (total > shown).then(|| format!("+{} more", total - shown))
+    (total > shown).then(|| format!("+{} mais", total - shown))
 }
 
 #[cfg(test)]
@@ -424,7 +424,7 @@ mod tests {
 
     #[test]
     fn a_card_lists_a_few_and_says_how_many_more() {
-        assert_eq!(more(5, 3).as_deref(), Some("+2 more"));
+        assert_eq!(more(5, 3).as_deref(), Some("+2 mais"));
         assert_eq!(more(3, 3), None);
     }
 

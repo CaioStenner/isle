@@ -32,7 +32,7 @@ const STEPPER_BUTTON_PADDING: f64 = 6.0;
 const STEPPERS_SPACING: f64 = 8.0;
 /// A length's value: three digits of its 15 px (2.4 em) and its insets, whole.
 const STEPPER_VALUE: f64 = 2.4 * 15.0 + 2.0 * crate::calendar::FIELD_INSET;
-/// With every length on show, a name has room for the longest ("Long break"); the two columns are 8 px apart, and
+/// With every length on show, a name has room for the longest ("Pausa longa"); the two columns are 8 px apart, and
 /// Done is Reset's round button with a tick.
 const WIDE_NAME: f64 = 68.0;
 const DONE_ICON: f64 = 14.0;

@@ -669,25 +669,25 @@ pub fn said(status: Status) -> Option<Said> {
         Status::Loading => Said {
             icon: None,
             dots: true,
-            title: "Looking for lyrics",
+            title: "Procurando a letra",
             hint: None,
         },
-        Status::NotFound => said("isle-lyrics", "No lyrics for this song", "Not on LRCLIB"),
-        Status::Instrumental => said("isle-music", "Instrumental", "Nothing to sing along to"),
+        Status::NotFound => said("isle-lyrics", "Sem letra para esta música", "Não está no LRCLIB"),
+        Status::Instrumental => said("isle-music", "Instrumental", "Nada para cantar junto"),
         Status::Off => said(
             "isle-lyrics",
-            "Lyrics are off",
-            "Turn them on in Isle\u{2019}s settings",
+            "As letras estão desligadas",
+            "Ligue nos ajustes do Isle",
         ),
         Status::Error => said(
             "isle-lyrics",
-            "Can\u{2019}t reach the lyrics",
-            "Check your connection \u{b7} trying again soon",
+            "Não foi possível acessar as letras",
+            "Verifique a conexão \u{b7} tentando de novo em breve",
         ),
         Status::Unavailable => said(
             "isle-lyrics",
-            "Lyrics are busy right now",
-            "Trying again in a moment",
+            "O serviço de letras está ocupado agora",
+            "Tentando de novo em instantes",
         ),
         Status::None | Status::Synced | Status::Plain => return None,
     })
@@ -1044,7 +1044,7 @@ mod tests {
         assert_eq!(line_opacity(2, 3), 75.0 / 255.0);
         assert_eq!(line_opacity(4, 3), 150.0 / 255.0);
         assert_eq!(line_opacity(9, 3), 90.0 / 255.0);
-        assert_eq!(said(Status::Loading).unwrap().title, "Looking for lyrics");
+        assert_eq!(said(Status::Loading).unwrap().title, "Procurando a letra");
         assert!(said(Status::Synced).is_none());
     }
 

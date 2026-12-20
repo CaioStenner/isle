@@ -141,7 +141,7 @@ pub fn load(path: &Path) -> (ClipboardHistory, bool, bool) {
 /// The bug report's line for a start that could not read the history (not for later starts that read it, while one
 /// set aside before is kept).
 const UNREAD: &str =
-    "The clipboard history couldn\u{2019}t be read; its pictures are kept as they are";
+    "O histórico da área de transferência não pôde ser lido; as imagens continuam como estão";
 
 /// The history as saved: JSON, as isled's store keeps it.
 pub fn to_json(history: &ClipboardHistory) -> Option<String> {
@@ -160,7 +160,7 @@ pub fn ordered(items: &[ClipItem]) -> Vec<&ClipItem> {
 /// At most this many cards (isled keeps 20 recent items and up to 10 pinned ones: MAX_CARDS).
 pub const MAX_CARDS: usize = 30;
 
-/// "now", "5m", "2h", within the week its day ("Mon"), older the date ("12 Oct") (format.js's `ago`); `day` is the
+/// "now", "5m", "2h", within the week its day ("Mon"), older the date ("12 out") (format.js's `ago`); `day` is the
 /// copy's local weekday (0 Sunday), day of the month and month (1..12).
 pub fn ago(at_ms: i64, now_ms: i64, day: (u32, u32, u32)) -> String {
     const WEEKDAYS: [&str; 7] = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
@@ -169,7 +169,7 @@ pub fn ago(at_ms: i64, now_ms: i64, day: (u32, u32, u32)) -> String {
     ];
     let minutes = (now_ms - at_ms).div_euclid(60_000);
     if minutes < 1 {
-        "now".into()
+        "agora".into()
     } else if minutes < 60 {
         format!("{minutes}m")
     } else if minutes < 24 * 60 {
@@ -484,11 +484,11 @@ mod tests {
     fn ages_read_as_gnome_writes_them() {
         let now = 10 * 24 * 3_600_000;
         let day = (1, 12, 10);
-        assert_eq!(ago(now - 30_000, now, day), "now");
+        assert_eq!(ago(now - 30_000, now, day), "agora");
         assert_eq!(ago(now - 5 * 60_000, now, day), "5m");
         assert_eq!(ago(now - 3 * 3_600_000, now, day), "3h");
-        assert_eq!(ago(now - 2 * 24 * 3_600_000, now, day), "Mon");
-        assert_eq!(ago(now - 8 * 24 * 3_600_000, now, day), "12 Oct");
+        assert_eq!(ago(now - 2 * 24 * 3_600_000, now, day), "Seg");
+        assert_eq!(ago(now - 8 * 24 * 3_600_000, now, day), "12 out");
     }
 
     #[test]

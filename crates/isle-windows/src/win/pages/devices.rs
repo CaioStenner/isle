@@ -191,7 +191,7 @@ fn draw_card(cx: &Cx, device: &Device, rect: Rect, card: &Card, glass: &Glass) {
         },
     };
 
-    // Its name, and "Connected" (or "Low battery" in red) after a dot.
+    // Its name, and "Conectado" (or "Bateria baixa" in red) after a dot.
     let texts_x = tile_rect.right() + cx.px(card.spacing);
     let texts_w = (power_left - cx.px(card.spacing) - texts_x).max(0.0);
     let name = cx.fitted(&device.name, card.name, texts_w);

@@ -183,7 +183,7 @@ pub fn civil(at: Wall) -> (Day, u32, u32, u32, u32) {
     )
 }
 
-/// The month as its header names it: "NOVEMBER" (calendar.js's `%OB`, upper case).
+/// The month as its header names it: "NOVEMBRO" (calendar.js's `%OB`, upper case).
 pub fn month_title(month: u32) -> String {
     MONTHS[(month as usize + 11) % 12].to_uppercase()
 }
@@ -384,7 +384,7 @@ pub const PANEL_PADDING: f64 = 8.0;
 pub const TIME_CONTROL_H: f64 = 24.0;
 pub const TIME_PADDING: f64 = 4.0;
 pub const TIME_GAP: f64 = 4.0;
-/// A time field: "09:00" or its placeholder ("Optional") whole, and its insets (GNOME's .isle-cal-time-entry).
+/// A time field: "09:00" or its placeholder ("Opcional") whole, and its insets (GNOME's .isle-cal-time-entry).
 pub const TIME_FIELD_W: f64 = 76.0;
 /// The day's column: its parts this far apart (`.isle-cal-agenda`).
 pub const AGENDA_SPACING: f64 = 5.0;
@@ -1250,7 +1250,7 @@ mod tests {
         let today = day(2026, 12, 12);
         assert_eq!(
             home_day(today),
-            ("Saturday".to_owned(), "12 December".to_owned())
+            ("Sábado".to_owned(), "12 de dezembro".to_owned())
         );
         let system = vec![
             appointment("Stand-up", at(today, 9, 0), at(today, 9, 15)),
@@ -1311,11 +1311,11 @@ mod tests {
         assert_eq!(week_start("0"), 1);
         assert_eq!(week_start("6"), 0);
         assert_eq!(week_start("x"), 1);
-        assert_eq!(weekday_letters(1).join(""), "MTWTFSS");
-        assert_eq!(weekday_letters(0)[0], "S");
+        assert_eq!(weekday_letters(1).join(""), "STQQSSD");
+        assert_eq!(weekday_letters(0)[0], "D");
         assert_eq!(weekend("SA"), &[5, 6]);
         assert_eq!(weekend("US"), &[0, 6]);
-        assert_eq!(month_title(11), "NOVEMBER");
+        assert_eq!(month_title(11), "NOVEMBRO");
     }
 
     #[test]

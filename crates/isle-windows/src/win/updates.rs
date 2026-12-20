@@ -292,11 +292,11 @@ impl Worker {
             let limited = answered.as_ref().err().and_then(|(_, limited)| *limited);
             if limited.is_some() {
                 crate::report::trouble(
-                    "GitHub turned away Isle\u{2019}s look for a new version (its hourly limit)",
+                    "O GitHub recusou a busca do Isle por uma nova versão (limite por hora)",
                 );
             } else if answered.is_err() {
                 crate::report::trouble(
-                    "Isle couldn\u{2019}t reach GitHub to look for a new version",
+                    "O Isle não conseguiu acessar o GitHub para buscar uma nova versão",
                 );
             }
             self.note(|told| {
@@ -357,7 +357,7 @@ impl Worker {
         });
         if let Err(why) = ended {
             crate::report::trouble(&format!(
-                "Isle {version} didn\u{2019}t install: {}",
+                "O Isle {version} não foi instalado: {}",
                 why.words()
             ));
         }

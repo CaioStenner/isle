@@ -724,7 +724,7 @@ impl SettingsWindow {
                 let _ = name.draw(context, 22.0 * s, PAGE_TOP * s, ui.text);
                 if let Ok(version) = Text::new(
                     graphics,
-                    concat!("Version ", env!("CARGO_PKG_VERSION")),
+                    concat!("Versão ", env!("CARGO_PKG_VERSION")),
                     &sub_font,
                     0.0,
                 ) {
@@ -843,7 +843,7 @@ impl SettingsWindow {
                         icons,
                         (self.recording == Some(row.key)).then(|| {
                             self.record_hint.unwrap_or(
-                                "Press the new keys \u{2022} Esc cancels \u{2022} Backspace clears",
+                                "Pressione as novas teclas \u{2022} Esc cancela \u{2022} Backspace limpa",
                             )
                         }),
                     );
@@ -1509,9 +1509,9 @@ impl SettingsWindow {
             | u32::from(held(VK_LWIN) || held(VK_RWIN)) << 3;
         let Some(name) = crate::voice::shortcut_name(modifiers, vk) else {
             self.record_hint = Some(if modifiers & 0b1011 == 0 {
-                "Hold Ctrl, Alt or the Windows key with it \u{2022} Esc cancels"
+                "Segure Ctrl, Alt ou a tecla Windows junto \u{2022} Esc cancela"
             } else {
-                "Use a letter, a number, Space or F1 to F12 \u{2022} Esc cancels"
+                "Use uma letra, um número, Espaço ou F1 a F12 \u{2022} Esc cancela"
             });
             return Asked::Nothing;
         };
@@ -1522,7 +1522,7 @@ impl SettingsWindow {
             });
         if mine {
             self.record_hint =
-                Some("Isle uses this one already \u{2022} press another, Esc cancels");
+                Some("O Isle já usa este \u{2022} pressione outro, Esc cancela");
             return Asked::Nothing;
         }
         // Another app's: Windows gives a hot key to one app alone (Isle's own are let go while it records).
@@ -1541,7 +1541,7 @@ impl SettingsWindow {
         };
         if !free {
             self.record_hint =
-                Some("Another app uses this one \u{2022} press another, Esc cancels");
+                Some("Outro app usa este \u{2022} pressione outro, Esc cancela");
             return Asked::Nothing;
         }
         self.recording = None;
@@ -1818,7 +1818,7 @@ fn draw_answers(
     let (h, middle) = (BUTTON.1 * s, y + ROW * s / 2.0);
     let mut edge = layout.right - ROW_PADDING * s;
     let mut rects = [[0.0; 4]; 2];
-    for (place, word) in [(1, "Cancel"), (0, action)] {
+    for (place, word) in [(1, "Cancelar"), (0, action)] {
         let label = Text::new(graphics, word, font, 0.0).ok();
         let w = label.as_ref().map_or(ANSWER_WIDTH * s, |l| {
             (l.width + 24.0 * s).max(ANSWER_WIDTH * s)
@@ -2358,7 +2358,7 @@ fn draw_row(
         (Control::Switch | Control::Ordered, Value::On(on)) => {
             let (w, h) = (SWITCH.0 * s, SWITCH.1 * s);
             let (x, top) = (edge - w, middle - h / 2.0);
-            if let Ok(label) = Text::new(graphics, if on { "On" } else { "Off" }, row_font, 0.0) {
+            if let Ok(label) = Text::new(graphics, if on { "On" } else { "Desligado" }, row_font, 0.0) {
                 let _ = label.draw(
                     context,
                     x - 12.0 * s - label.width,
@@ -2426,7 +2426,7 @@ fn draw_row(
             let top = middle - h / 2.0;
             if recording.is_some() {
                 // Waiting for the keys: one field, outlined in the accent colour.
-                if let Ok(label) = Text::new(graphics, "Press keys\u{2026}", row_font, 0.0) {
+                if let Ok(label) = Text::new(graphics, "Pressione as teclas\u{2026}", row_font, 0.0) {
                     let w = label.width + 2.0 * KEYCAP_PADDING * s;
                     let x = edge - w;
                     let _ = paint::pill(context, x, top, w, h, 4.0 * s, ui.control);
@@ -2441,7 +2441,7 @@ fn draw_row(
                 }
             } else if text.is_empty() {
                 // None yet: a button to set one.
-                if let Ok(label) = Text::new(graphics, "Set shortcut", row_font, 0.0) {
+                if let Ok(label) = Text::new(graphics, "Definir atalho", row_font, 0.0) {
                     let w = (label.width + 24.0 * s).max(BUTTON.0 * s);
                     let (bh, x) = (BUTTON.1 * s, edge - w);
                     let btop = middle - bh / 2.0;
@@ -2550,19 +2550,19 @@ fn draw_row(
 /// The About page's lines and links: (words, link), after its Updates group.
 const ABOUT: [(&str, Option<&str>); 4] = [
     (
-        concat!("Isle ", env!("CARGO_PKG_VERSION"), " for Windows"),
+        concat!("Isle ", env!("CARGO_PKG_VERSION"), " para Windows"),
         None,
     ),
     (
-        "Free and open source, under the GNU General Public License",
+        "Livre e de código aberto, sob a Licença Pública Geral GNU",
         None,
     ),
     (
-        "Source code on GitHub",
+        "Código-fonte no GitHub",
         Some("https://github.com/zickrian/isle"),
     ),
     (
-        "Report a problem",
+        "Relatar um problema",
         Some("https://github.com/zickrian/isle/issues"),
     ),
 ];

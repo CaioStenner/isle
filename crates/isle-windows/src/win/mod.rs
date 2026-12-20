@@ -22,6 +22,7 @@ mod devices;
 mod field;
 mod focus;
 mod fullscreen;
+mod gamesir;
 mod glass;
 mod graphics;
 mod http;

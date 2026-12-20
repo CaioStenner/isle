@@ -35,6 +35,7 @@ windows = { version = "0.101", features = [
     "ApplicationModel_Appointments",
     "Devices_Bluetooth",
     "Devices_Enumeration",
+    "Devices_HumanInterfaceDevice",
     "Devices_Power",
     # The assistant's Wi-Fi and Bluetooth switches.
     "Devices_Radios",

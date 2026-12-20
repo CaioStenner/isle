@@ -741,9 +741,9 @@ fn summary_alert(count: usize) -> Alert {
             format!("{count} new notifications")
         },
         subtitle: if count == 1 {
-            "Abra a ilha para ler"
+            "Abra a ilha para lê-la"
         } else {
-            "Abra a ilha para ler"
+            "Abra a ilha para lê-las"
         }
         .to_owned(),
         millis: ALERT_MS,

@@ -138,6 +138,23 @@ pub fn percent_text(value: f64) -> String {
     format!("{}%", value.round() as i64)
 }
 
+/// A game controller's battery as XInput says it (`kind`: BATTERY_TYPE_*, `level`: BATTERY_LEVEL_*), as a percent.
+/// XInput only gives four steps (empty, low, medium, full). None for one on a cable, or on a 2.4 GHz dongle that
+/// shows as one, which have no battery to read, and for one that cannot say.
+pub fn pad_battery(kind: u8, level: u8) -> Option<u8> {
+    // BATTERY_TYPE_ALKALINE and BATTERY_TYPE_NIMH (0 is disconnected, 1 wired, 0xff unknown).
+    if !matches!(kind, 2 | 3) {
+        return None;
+    }
+    match level {
+        0 => Some(5),
+        1 => Some(15),
+        2 => Some(50),
+        3 => Some(100),
+        _ => None,
+    }
+}
+
 /// A connected device as the page and its alerts show it.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Device {
@@ -417,6 +434,18 @@ pub fn device_told(event: &Event) -> Told {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_pad_s_battery_is_xinput_s_four_steps_when_it_has_one() {
+        assert_eq!(pad_battery(2, 3), Some(100));
+        assert_eq!(pad_battery(3, 2), Some(50));
+        assert_eq!(pad_battery(3, 1), Some(15));
+        assert_eq!(pad_battery(2, 0), Some(5));
+        // On a cable or a dongle that shows as one: nothing to read, whatever "level" it fills in.
+        assert_eq!(pad_battery(1, 3), None);
+        assert_eq!(pad_battery(0, 0), None);
+        assert_eq!(pad_battery(0xff, 3), None);
+    }
 
     fn device(id: &str, battery: Option<u8>) -> Device {
         Device {

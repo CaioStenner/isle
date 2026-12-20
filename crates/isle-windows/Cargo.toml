@@ -66,6 +66,8 @@ windows = { version = "0.101", features = [
     "Web_Http_Headers",
     "Win32_Devices_DeviceAndDriverInstallation",
     "Win32_Devices_Properties",
+    # Game controllers (XInput): plugged in, on a dongle or on Bluetooth, and their battery.
+    "Win32_UI_Input_XboxController",
     # How a second display is used (the assistant's "extend", "duplicate").
     "Win32_Devices_Display",
     "Win32_Foundation",

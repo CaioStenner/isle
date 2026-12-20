@@ -12,6 +12,10 @@ use windows::Devices::Enumeration::{
 };
 use windows::Foundation::{IPropertyValue, PropertyType, TypedEventHandler};
 use windows::Win32::Foundation::{HANDLE, HWND, LPARAM, WPARAM};
+use windows::Win32::UI::Input::XboxController::{
+    BATTERY_DEVTYPE_GAMEPAD, XINPUT_BATTERY_INFORMATION, XINPUT_CAPABILITIES, XInputGetBatteryInformation,
+    XInputGetCapabilities, XUSER_MAX_COUNT,
+};
 use windows::Win32::System::Power::{
     GetSystemPowerStatus, HPOWERNOTIFY, RegisterPowerSettingNotification, SYSTEM_POWER_STATUS,
     UnregisterPowerSettingNotification,
@@ -30,7 +34,7 @@ use super::pages::devices::Ask;
 use super::privacy::Privacy;
 use crate::devices::{
     Battery, Bluetooth, Device, Event, Power, Told, Tone, appearance_icon, class_icon, device_icon,
-    device_told, power_told,
+    device_told, pad_battery, power_told,
 };
 use crate::look;
 
@@ -39,9 +43,11 @@ use crate::look;
 pub const MESSAGE: u32 = WM_APP + 11;
 const BLUETOOTH: usize = 0;
 const PRIVACY: usize = 1;
-/// Its timers' ids on the island's window: a connected device's wait to be told of, and a list Windows stopped
-/// being looked at again.
-pub const TIMERS: [usize; 2] = [20, 21];
+/// Its timers' ids on the island's window: a connected device's wait to be told of, a list Windows stopped
+/// being looked at again, and the game controllers looked at again (Windows tells of none coming or going, nor of
+/// a battery changing, to a program without a focused window).
+pub const TIMERS: [usize; 3] = [20, 21, 22];
+const POLL_MS: u32 = 5_000;
 const RESTART_MS: u32 = 60_000;
 
 /// GUID_ACDC_POWER_SOURCE and GUID_BATTERY_PERCENTAGE_REMAINING (winnt.h): the charger and the level, each told
@@ -64,6 +70,8 @@ pub struct Service {
     seen: Arc<Mutex<Seen>>,
     /// The lists of paired devices (classic, Bluetooth LE), while they are watched.
     watchers: Vec<DeviceWatcher>,
+    /// Devices are watched (the lists above, if there is Bluetooth, and the game controllers).
+    on: bool,
     bluetooth: Bluetooth,
     power: Power,
     notices: Vec<HPOWERNOTIFY>,
@@ -111,6 +119,7 @@ impl Service {
             hwnd,
             seen: Arc::default(),
             watchers: Vec::new(),
+            on: false,
             bluetooth: Bluetooth::default(),
             power,
             notices,
@@ -127,10 +136,14 @@ impl Service {
 
     /// Watches the paired devices (or stops): only while the page or a Bluetooth alert wants them.
     fn watch(&mut self, on: bool) {
-        if on == !self.watchers.is_empty() {
+        if on == self.on {
             return;
         }
+        self.on = on;
         if !on {
+            unsafe {
+                let _ = KillTimer(Some(self.hwnd), TIMERS[2]);
+            }
             for watcher in self.watchers.drain(..) {
                 let _ = watcher.Stop();
             }
@@ -146,6 +159,9 @@ impl Service {
             self.seen = Arc::default();
             self.bluetooth = Bluetooth::default();
             return;
+        }
+        unsafe {
+            SetTimer(Some(self.hwnd), TIMERS[2], POLL_MS, None);
         }
         let window = self.hwnd.0 as isize;
         let lists = [
@@ -214,6 +230,16 @@ impl Service {
                 icon: endpoint.icon,
             });
         }
+        // Game controllers, whatever they connect by (a cable, a 2.4 GHz dongle, Bluetooth): one Bluetooth
+        // already lists, by its name, is not shown twice.
+        for pad in game_controllers() {
+            if !devices
+                .iter()
+                .any(|device| device.name.eq_ignore_ascii_case(&pad.name) || device.id == pad.id)
+            {
+                devices.push(pad);
+            }
+        }
         (devices, seen.complete.iter().all(|done| *done))
     }
 }
@@ -227,6 +253,40 @@ impl Drop for Service {
             }
         }
     }
+}
+
+/// The game controllers XInput has now (an Xbox-style pad, or one that works as one: a cable, a 2.4 GHz dongle,
+/// Bluetooth), with their battery where it has one to say. A pad plugged in or on a receiver never shows as a paired
+/// Bluetooth device, which is why Isle did not see them before. XInput gives no name: they are told by number.
+fn game_controllers() -> Vec<Device> {
+    let mut pads = Vec::new();
+    for slot in 0..XUSER_MAX_COUNT {
+        let mut caps = XINPUT_CAPABILITIES::default();
+        // 0 is ERROR_SUCCESS: a controller is in this slot.
+        if unsafe { XInputGetCapabilities(slot, Default::default(), &mut caps) } != 0 {
+            continue;
+        }
+        let mut info = XINPUT_BATTERY_INFORMATION::default();
+        let battery = (unsafe { XInputGetBatteryInformation(slot, BATTERY_DEVTYPE_GAMEPAD, &mut info) }
+            == 0)
+            .then(|| pad_battery(info.BatteryType.0 as u8, info.BatteryLevel.0 as u8))
+            .flatten();
+        pads.push(Device {
+            id: format!("xinput:{slot}"),
+            name: String::new(),
+            icon: device_icon("input-gaming"),
+            battery,
+        });
+    }
+    let several = pads.len() > 1;
+    for (number, pad) in pads.iter_mut().enumerate() {
+        pad.name = if several {
+            format!("Game controller {}", number + 1)
+        } else {
+            "Game controller".into()
+        };
+    }
+    pads
 }
 
 /// A list of the devices `selector` names, with `properties` asked of each.
@@ -594,6 +654,12 @@ impl App {
             self.devices.watch(false);
             self.devices.watch(self.devices_wanted());
         }
+        // The game controllers looked at again (their timer runs while devices are watched).
+        if id == TIMERS[2] && self.devices.on {
+            unsafe {
+                SetTimer(Some(self.island.hwnd), TIMERS[2], POLL_MS, None);
+            }
+        }
         self.devices_bluetooth();
     }
 
@@ -667,7 +733,7 @@ impl App {
                 SetTimer(Some(self.island.hwnd), TIMERS[1], RESTART_MS, None);
             }
         }
-        if self.devices.watchers.is_empty() {
+        if !self.devices.on {
             return;
         }
         let now = now_ms();

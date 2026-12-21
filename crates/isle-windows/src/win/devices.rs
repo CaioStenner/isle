@@ -333,9 +333,9 @@ fn game_controllers(readings: &[Reading]) -> Vec<Device> {
     let several = pads.len() > 1;
     for (number, pad) in pads.iter_mut().enumerate() {
         pad.name = if several {
-            format!("Game controller {}", number + 1)
+            format!("Controle {}", number + 1)
         } else {
-            "Game controller".into()
+            "Controle".into()
         };
     }
     pads

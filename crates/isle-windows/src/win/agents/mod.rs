@@ -264,7 +264,7 @@ impl App {
             // alerts.js's `agentDone`: the assistant, glad, its first sentence; Open terminal and OK.
             let words = agents::done_words(event);
             let mut buttons: Vec<Button> = window
-                .map(|w| Button::new("Open terminal", Action::Agents(Ask::Show(w))))
+                .map(|w| Button::new("Abrir terminal", Action::Agents(Ask::Show(w))))
                 .into_iter()
                 .collect();
             buttons.push(Button {
@@ -303,7 +303,7 @@ impl App {
                 title: words.title,
                 subtitle: words.subtitle,
                 tone: Some(agents::agent_tone(&event.provider)),
-                action: window.map(|w| ("Show", Action::Agents(Ask::Show(w)))),
+                action: window.map(|w| ("Mostrar", Action::Agents(Ask::Show(w)))),
                 millis: if agents::waits(event) {
                     WAITING_MS
                 } else {
@@ -342,19 +342,19 @@ impl App {
         // Allow is the one to press; Always (Claude keeps a rule for next time) is offered, never pressed for you.
         let mut buttons = vec![Button {
             answer: Some(false),
-            ..Button::new("Deny", answer("deny"))
+            ..Button::new("Negar", answer("deny"))
         }];
         if request.always {
             buttons.push(Button {
                 answer: Some(true),
-                done: Some("Always allowed here"),
-                ..Button::new("Always", answer("always"))
+                done: Some("Sempre permitido aqui"),
+                ..Button::new("Sempre", answer("always"))
             });
         }
         buttons.push(Button {
             answer: Some(true),
             primary: true,
-            ..Button::new("Allow", answer("allow"))
+            ..Button::new("Permitir", answer("allow"))
         });
         self.agents.windows.insert(request.id.clone(), window);
         self.agents_post(
@@ -545,9 +545,9 @@ pub fn task_asks(
         id: id.to_owned(),
         title: why.to_owned(),
         subtitle: if root {
-            "Isle wants to run this \u{b7} asks for your password"
+            "O Isle quer executar isto \u{b7} pede a sua senha"
         } else {
-            "Isle wants to run this"
+            "O Isle quer executar isto"
         }
         .to_owned(),
         tone: Some(crate::look::ORANGE),
@@ -558,12 +558,12 @@ pub fn task_asks(
             buttons: vec![
                 Button {
                     answer: Some(false),
-                    ..Button::new("Deny", deny)
+                    ..Button::new("Negar", deny)
                 },
                 Button {
                     answer: Some(true),
                     primary: true,
-                    done: Some("Running"),
+                    done: Some("Executando"),
                     ..Button::new("Run", run)
                 },
             ],

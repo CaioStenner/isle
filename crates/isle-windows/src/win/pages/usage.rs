@@ -482,7 +482,7 @@ impl Page<'_> {
 
     fn empty_height(&self) -> f64 {
         self.cx
-            .line("No limits reported yet", Style::UsageEmpty)
+            .line("Nenhum limite informado ainda", Style::UsageEmpty)
             .map_or(0.0, |t| t.height)
     }
 
@@ -490,7 +490,7 @@ impl Page<'_> {
     fn empty(&self, provider: &Provider, row: Rect) {
         let cx = self.cx;
         let words = if provider.empty.is_empty() {
-            "No limits reported yet"
+            "Nenhum limite informado ainda"
         } else {
             &provider.empty
         };

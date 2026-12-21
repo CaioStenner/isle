@@ -43,10 +43,10 @@ impl Length {
     /// Its name on the page.
     pub fn name(self) -> &'static str {
         match self {
-            Length::Work => "Work",
-            Length::Break => "Break",
-            Length::LongBreak => "Long break",
-            Length::Sessions => "Sessions",
+            Length::Work => "Trabalho",
+            Length::Break => "Pausa",
+            Length::LongBreak => "Pausa longa",
+            Length::Sessions => "Sessões",
         }
     }
 
@@ -86,8 +86,8 @@ pub enum Auto {
 impl Auto {
     pub fn name(self) -> &'static str {
         match self {
-            Auto::Breaks => "Auto-start breaks",
-            Auto::Focus => "Auto-start focus",
+            Auto::Breaks => "Iniciar pausas automaticamente",
+            Auto::Focus => "Iniciar foco automaticamente",
         }
     }
 
@@ -313,9 +313,9 @@ pub fn clock(ms: i64) -> String {
 /// The phase's name inside the ring (timer.js's PHASES).
 pub fn phase_name(phase: Phase) -> &'static str {
     match phase {
-        Phase::Idle | Phase::Focus => "Focus",
-        Phase::ShortBreak => "Break",
-        Phase::LongBreak => "Long break",
+        Phase::Idle | Phase::Focus => "Foco",
+        Phase::ShortBreak => "Pausa",
+        Phase::LongBreak => "Pausa longa",
     }
 }
 
@@ -329,29 +329,29 @@ pub fn finished(
     let minutes = (view.duration_ms as f64 / 60_000.0).round() as i64;
     if transition.finished == Phase::Focus {
         return (
-            "Focus session done".into(),
+            "Sessão de foco concluída".into(),
             if waiting {
-                "Take a break when you\u{2019}re ready".into()
+                "Faça uma pausa quando estiver pronto".into()
             } else {
-                format!("Enjoy a {minutes}-minute break")
+                format!("Aproveite uma pausa de {minutes} minutos")
             },
-            waiting.then_some("Start break"),
+            waiting.then_some("Iniciar pausa"),
         );
     }
     let title = match transition.next {
-        Phase::Focus => "Break is over",
-        Phase::Idle => "Ready to focus",
-        Phase::ShortBreak => "Short break",
-        Phase::LongBreak => "Long break",
+        Phase::Focus => "A pausa acabou",
+        Phase::Idle => "Pronto para focar",
+        Phase::ShortBreak => "Pausa curta",
+        Phase::LongBreak => "Pausa longa",
     };
     (
         title.into(),
         if waiting {
-            "Ready for another focus session?".into()
+            "Pronto para outra sessão de foco?".into()
         } else {
             format!("{minutes} minutes of focus")
         },
-        waiting.then_some("Start focus"),
+        waiting.then_some("Iniciar foco"),
     )
 }
 
@@ -470,8 +470,8 @@ mod tests {
         timer.toggle(0);
         let transition = timer.tick(25 * 60_000).unwrap();
         let (title, _, button) = finished(transition, &timer.view(25 * 60_000));
-        assert_eq!(title, "Focus session done");
-        assert_eq!(button, Some("Start break"));
+        assert_eq!(title, "Sessão de foco concluída");
+        assert_eq!(button, Some("Iniciar pausa"));
     }
 
     #[test]

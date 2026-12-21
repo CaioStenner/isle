@@ -148,36 +148,36 @@ pub fn menu(
                     text,
                 );
             };
-            item(menu, 1, w!("Open Isle"), false);
-            item(menu, 2, w!("Settings\u{2026}"), false);
+            item(menu, 1, w!("Abrir o Isle"), false);
+            item(menu, 2, w!("Ajustes\u{2026}"), false);
             if let Some(version) = update {
                 let _ = AppendMenuW(
                     menu,
                     MF_STRING,
                     3,
-                    &windows::core::HSTRING::from(format!("Update to Isle {version}")),
+                    &windows::core::HSTRING::from(format!("Atualizar para o Isle {version}")),
                 );
             }
             let _ = AppendMenuW(menu, MF_SEPARATOR, 0, PCWSTR::null());
             let look = submenu().ok()?;
-            item(look, 10, w!("Black"), settings.look == Look::Black);
-            item(look, 11, w!("Glass"), settings.look == Look::Glass);
-            let _ = AppendMenuW(menu, MF_POPUP, look.0 as usize, w!("Island"));
+            item(look, 10, w!("Preto"), settings.look == Look::Black);
+            item(look, 11, w!("Vidro"), settings.look == Look::Glass);
+            let _ = AppendMenuW(menu, MF_POPUP, look.0 as usize, w!("Ilha"));
             let shape = submenu().ok()?;
             item(shape, 20, w!("Notch"), settings.shape == Shape::Notch);
-            item(shape, 21, w!("Pill"), settings.shape == Shape::Pill);
-            let _ = AppendMenuW(menu, MF_POPUP, shape.0 as usize, w!("Shape"));
+            item(shape, 21, w!("Pílula"), settings.shape == Shape::Pill);
+            let _ = AppendMenuW(menu, MF_POPUP, shape.0 as usize, w!("Forma"));
             let _ = AppendMenuW(menu, MF_SEPARATOR, 0, PCWSTR::null());
-            item(menu, 40, w!("Open on hover"), settings.open_on_hover);
+            item(menu, 40, w!("Abrir ao passar o mouse"), settings.open_on_hover);
             item(
                 menu,
                 41,
-                w!("Hide in full screen"),
+                w!("Ocultar em tela cheia"),
                 settings.hide_in_fullscreen,
             );
-            item(menu, 42, w!("Start with Windows"), starts_with_windows);
+            item(menu, 42, w!("Iniciar com o Windows"), starts_with_windows);
             let _ = AppendMenuW(menu, MF_SEPARATOR, 0, PCWSTR::null());
-            item(menu, 99, w!("Quit Isle"), false);
+            item(menu, 99, w!("Sair do Isle"), false);
             let at = at.unwrap_or_else(|| {
                 let mut at = POINT::default();
                 let _ = GetCursorPos(&mut at);

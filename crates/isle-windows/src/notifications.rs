@@ -8,9 +8,9 @@ use isle_core::agents::clip;
 /// At most this many are kept, the newest; Windows keeps the rest in its own list.
 pub const KEPT: usize = 50;
 
-const DAYS: [&str; 7] = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const DAYS: [&str; 7] = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 const MONTHS: [&str; 12] = [
-    "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    "jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez",
 ];
 
 /// A notification's own button, as far as Isle can press it for the user: one that opens `link`, or (no link) one
@@ -98,11 +98,11 @@ pub fn unix_ms(universal: i64) -> i64 {
 }
 
 /// How long ago it came, `elapsed_ms` before now: "now", "5m", "2h", within the week its day ("Mon"), older its
-/// date ("12 Oct").
+/// date ("12 out").
 pub fn ago(elapsed_ms: i64, weekday: u32, day: u32, month: u32) -> String {
     let minutes = elapsed_ms.div_euclid(60_000);
     if minutes < 1 {
-        "now".to_owned()
+        "agora".to_owned()
     } else if minutes < 60 {
         format!("{minutes}m")
     } else if minutes < 24 * 60 {
@@ -334,13 +334,13 @@ mod tests {
 
     #[test]
     fn ago_as_gnome_writes_it() {
-        assert_eq!(ago(-5_000, 1, 12, 10), "now");
-        assert_eq!(ago(59_999, 1, 12, 10), "now");
+        assert_eq!(ago(-5_000, 1, 12, 10), "agora");
+        assert_eq!(ago(59_999, 1, 12, 10), "agora");
         assert_eq!(ago(5 * 60_000 + 10, 1, 12, 10), "5m");
         assert_eq!(ago(59 * 60_000, 1, 12, 10), "59m");
         assert_eq!(ago(2 * 3_600_000 + 1, 1, 12, 10), "2h");
-        assert_eq!(ago(30 * 3_600_000, 1, 12, 10), "Mon");
-        assert_eq!(ago(7 * 24 * 3_600_000, 1, 12, 10), "12 Oct");
+        assert_eq!(ago(30 * 3_600_000, 1, 12, 10), "Seg");
+        assert_eq!(ago(7 * 24 * 3_600_000, 1, 12, 10), "12 out");
     }
 
     #[test]

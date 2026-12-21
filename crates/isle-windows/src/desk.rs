@@ -124,25 +124,25 @@ impl Outcome {
 pub fn describe(call: &Value) -> Option<String> {
     Some(match call["type"].as_str()? {
         "find_apps" => match words(&call["terms"]).first() {
-            Some(term) => format!("Looking for an app for \u{201c}{term}\u{201d}\u{2026}"),
-            None => "Looking through your apps\u{2026}".into(),
+            Some(term) => format!("Procurando um app para \u{201c}{term}\u{201d}\u{2026}"),
+            None => "Procurando entre os seus apps\u{2026}".into(),
         },
-        "top_processes" => "Checking what\u{2019}s using the computer\u{2026}".into(),
-        "chrome_profiles" => "Looking at your browser\u{2019}s profiles\u{2026}".into(),
+        "top_processes" => "Verificando o que está usando o computador\u{2026}".into(),
+        "chrome_profiles" => "Olhando os perfis do seu navegador\u{2026}".into(),
         "check" => match check(call["command"].as_str().unwrap_or_default()) {
-            Ok(Check::Fact(Fact::Network, _)) => "Checking the network\u{2026}",
-            Ok(Check::Fact(Fact::Errors, _)) => "Reading the system log\u{2026}",
+            Ok(Check::Fact(Fact::Network, _)) => "Verificando a rede\u{2026}",
+            Ok(Check::Fact(Fact::Errors, _)) => "Lendo o registro do sistema\u{2026}",
             Ok(Check::Fact(Fact::Installed | Fact::Startup, _)) => {
-                "Checking what\u{2019}s installed\u{2026}"
+                "Verificando o que está instalado\u{2026}"
             }
             Ok(Check::Program(program)) => match program.program {
-                "winget" | "where" => "Checking what\u{2019}s installed\u{2026}",
+                "winget" | "where" => "Verificando o que está instalado\u{2026}",
                 "ipconfig" | "netsh" | "ping" | "nslookup" | "getmac" => {
-                    "Checking the network\u{2026}"
+                    "Verificando a rede\u{2026}"
                 }
-                _ => "Checking this computer\u{2026}",
+                _ => "Verificando este computador\u{2026}",
             },
-            _ => "Checking this computer\u{2026}",
+            _ => "Verificando este computador\u{2026}",
         }
         .into(),
         _ => return None,
@@ -447,10 +447,10 @@ impl Projection {
 
     pub fn name(self) -> &'static str {
         match self {
-            Self::Internal => "PC screen only",
-            Self::Duplicate => "Duplicate",
-            Self::Extend => "Extend",
-            Self::External => "Second screen only",
+            Self::Internal => "Só a tela do PC",
+            Self::Duplicate => "Duplicar",
+            Self::Extend => "Estender",
+            Self::External => "Só a segunda tela",
         }
     }
 }
@@ -475,9 +475,9 @@ impl PowerMode {
 
     pub fn name(self) -> &'static str {
         match self {
-            Self::Saver => "Power saver",
-            Self::Balanced => "Balanced",
-            Self::Performance => "High performance",
+            Self::Saver => "Economia de energia",
+            Self::Balanced => "Equilibrado",
+            Self::Performance => "Alto desempenho",
         }
     }
 }
@@ -1117,22 +1117,22 @@ pub fn command(action: &Value) -> Result<Command, String> {
     };
     match lower.iter().map(String::as_str).collect::<Vec<_>>()[..] {
         ["sleep"] | ["suspend"] => Ok(made(
-            "Put this PC to sleep",
-            "Sleep, as Start > Power > Sleep".into(),
+            "Suspender este PC",
+            "Suspender, como em Iniciar > Energia > Suspender".into(),
             SLEEP,
             Vec::new(),
         )),
-        ["restart"] | ["reboot"] => Ok(power("Restart this PC", "/r")),
+        ["restart"] | ["reboot"] => Ok(power("Reiniciar este PC", "/r")),
         ["shutdown"] | ["shut", "down"] | ["power", "off"] | ["poweroff"] => {
-            Ok(power("Shut down this PC", "/s"))
+            Ok(power("Desligar este PC", "/s"))
         }
         // As the AI may write Windows' own: only the plain restart and shut down, never forced.
         ["shutdown" | "shutdown.exe", ref flags @ ..] => {
             let flags: Vec<String> = flags.iter().map(|flag| flag.replace('-', "/")).collect();
             match flags.iter().map(String::as_str).collect::<Vec<_>>()[..] {
-                ["/r"] | ["/r", "/t", "0"] => Ok(power("Restart this PC", "/r")),
+                ["/r"] | ["/r", "/t", "0"] => Ok(power("Reiniciar este PC", "/r")),
                 ["/s"] | ["/s", "/t", "0"] | ["/s", "/hybrid"] | ["/s", "/hybrid", "/t", "0"] => {
-                    Ok(power("Shut down this PC", "/s"))
+                    Ok(power("Desligar este PC", "/s"))
                 }
                 _ => Err(refused(
                     "Isle only restarts or shuts down plainly, never forced or timed.",
@@ -1154,9 +1154,9 @@ type Made<'a> = &'a dyn Fn(&str, String, &str, Vec<String>) -> Command;
 /// the exact id, nothing asked, the installer's own windows kept away.
 fn winget(verb: &str, rest: &[String], made: Made) -> Result<Command, String> {
     let (verb, title) = match verb {
-        "install" | "add" => ("install", "Install"),
-        "upgrade" | "update" => ("upgrade", "Update"),
-        "uninstall" | "remove" | "rm" => ("uninstall", "Uninstall"),
+        "install" | "add" => ("install", "Instalar"),
+        "upgrade" | "update" => ("upgrade", "Atualizar"),
+        "uninstall" | "remove" | "rm" => ("uninstall", "Desinstalar"),
         _ => return Err("winget here only installs, upgrades or uninstalls.".into()),
     };
     let mut id = None;
@@ -1196,7 +1196,7 @@ fn winget(verb: &str, rest: &[String], made: Made) -> Result<Command, String> {
     let what = match (id, all) {
         (None, true) => {
             arguments.push("--all".into());
-            "every app that has an update".to_owned()
+            "todos os apps com atualização".to_owned()
         }
         (Some(id), false) if name(&id) => {
             if verb == "uninstall" {
@@ -1555,7 +1555,7 @@ mod tests {
     #[test]
     fn reads_a_browsers_profiles() {
         let state = r#"{"profile": {"info_cache": {
-            "Profile 2": {"name": "Work", "user_name": "a@work.example"},
+            "Profile 2": {"name": "Trabalho", "user_name": "a@work.example"},
             "Default": {"name": "Person 1", "user_name": ""},
             "..\\..\\x": {"name": "bad"}}}}"#;
         let found = profiles(state);
@@ -1671,11 +1671,11 @@ mod tests {
         assert_eq!(made.detail, "From winget's community source");
         let bare = command(&json!({"type": "run", "command": "winget uninstall Spotify.Spotify"}))
             .unwrap();
-        assert_eq!(bare.title, "Uninstall Spotify.Spotify");
+        assert_eq!(bare.title, "Desinstalar Spotify.Spotify");
         assert!(!bare.line.contains("package-agreements"));
         let all = command(&json!({"type": "run", "command": "winget upgrade --all"})).unwrap();
         assert_eq!(all.arguments[..2], ["upgrade", "--all"]);
-        assert_eq!(all.title, "Update every app that has an update");
+        assert_eq!(all.title, "Atualizar todos os apps com atualização");
         let store = command(
             &json!({"type": "run", "command": "winget install 9NBLGGH4NNS1 --source msstore"}),
         )
@@ -1825,11 +1825,11 @@ mod tests {
         assert!(busy.contains("3 of Windows' own protected processes"));
         assert_eq!(
             describe(&json!({"type": "check", "command": "network"})).unwrap(),
-            "Checking the network\u{2026}"
+            "Verificando a rede\u{2026}"
         );
         assert_eq!(
             describe(&json!({"type": "find_apps", "terms": ["pdf"]})).unwrap(),
-            "Looking for an app for \u{201c}pdf\u{201d}\u{2026}"
+            "Procurando um app para \u{201c}pdf\u{201d}\u{2026}"
         );
         assert_eq!(describe(&json!({"type": "open_app"})), None);
     }

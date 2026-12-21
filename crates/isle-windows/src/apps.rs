@@ -176,7 +176,7 @@ impl Period {
     /// Its segment's word.
     pub fn label(self) -> &'static str {
         match self {
-            Period::Today => "Today",
+            Period::Today => "Hoje",
             Period::Week => "7 days",
             Period::Month => "30 days",
         }

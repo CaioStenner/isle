@@ -53,7 +53,7 @@ const CONTENT_END: f64 = 6.0;
 /// (`.isle-reminder-strike`).
 const LINE: f64 = 1.0;
 const STRIKE: f64 = 1.5;
-/// "No reminders" sits this much lower than the middle (`.isle-reminders-empty`'s padding-top).
+/// "Sem lembretes" sits this much lower than the middle (`.isle-reminders-empty`'s padding-top).
 const EMPTY_TOP: f64 = 22.0;
 /// The list fades out over this much at an edge that scrolls on (`.isle-reminder-scroll`'s -st-vfade-offset).
 const FADE: f64 = 14.0;
@@ -212,10 +212,10 @@ impl Default for RemindersPage {
     fn default() -> Self {
         Self {
             items: Vec::new(),
-            empty: "No reminders \u{00b7} add one with +",
+            empty: "Sem lembretes \u{00b7} adicione um com +",
             ticks: Vec::new(),
             arrivals: Vec::new(),
-            new: Field::new("New reminder", MAX_LENGTH),
+            new: Field::new("Novo lembrete", MAX_LENGTH),
             refused: None,
             rename: None,
             showing: false,
@@ -513,7 +513,7 @@ impl RemindersPage {
     fn draw_header(&self, cx: &Cx, header: Rect) {
         let orange = if cx.glass { GLASS_ORANGE } else { ORANGE };
         let (_, middle) = header.middle();
-        if let Some(title) = cx.line("Reminders", Style::RemindersTitle) {
+        if let Some(title) = cx.line("Lembretes", Style::RemindersTitle) {
             let _ = title.draw(
                 cx.context,
                 header.x,

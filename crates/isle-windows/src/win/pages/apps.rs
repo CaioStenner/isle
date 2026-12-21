@@ -211,7 +211,7 @@ impl AppsPage {
                 right -= cx.px(BAR_SPACING);
             }
         }
-        if let Some(heading) = cx.fitted("App Usage", Style::AppsHeading, right - area.x) {
+        if let Some(heading) = cx.fitted("Uso dos apps", Style::AppsHeading, right - area.x) {
             let _ = heading.draw(
                 cx.context,
                 area.x,
@@ -351,8 +351,8 @@ impl AppsPage {
 /// Nothing timed yet: its icon, "No usage yet" and a hint, in the middle of the list's room.
 fn draw_empty(cx: &Cx, view: Rect, glass: &Glass) {
     let (Some(title), Some(hint)) = (
-        cx.line("No usage yet", Style::Title),
-        cx.line("Use an app for a minute and it shows up here", Style::Hint),
+        cx.line("Sem uso ainda", Style::Title),
+        cx.line("Use um app por um minuto e ele aparece aqui", Style::Hint),
     ) else {
         return;
     };

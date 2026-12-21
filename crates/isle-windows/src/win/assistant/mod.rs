@@ -365,8 +365,8 @@ fn work(
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
         shared.report.phase = Phase::Error;
-        shared.report.error = "The assistant stopped on an error".into();
-        shared.report.hint = "Ask again.".into();
+        shared.report.error = "O assistente parou por causa de um erro".into();
+        shared.report.hint = "Pergunte de novo.".into();
         tell();
     });
     while let Ok(work) = receive.recv() {
@@ -454,7 +454,7 @@ fn work(
                     if why == TOO_LONG {
                         let error = format!("{} took too long", request.provider.name());
                         let failure =
-                            Failure::from((error.as_str(), "Try again, or ask for less at once."));
+                            Failure::from((error.as_str(), "Tente de novo, ou peça menos de uma vez."));
                         show_failure(&shared, request.provider, failure);
                     } else if why != STOPPED {
                         fail(&shared, request.provider, &why);
@@ -753,7 +753,7 @@ impl App {
                 let report = Report {
                     phase: Phase::Reply,
                     heard: self.island.voice.report.heard.clone(),
-                    reply: "Stopped.".into(),
+                    reply: "Parado.".into(),
                     turn: self.assistant.handled,
                     ..Report::default()
                 };
@@ -768,7 +768,7 @@ impl App {
                 if !sign_in(provider) {
                     let mut report = self.island.voice.report.clone();
                     report.hint = format!(
-                        "Open a terminal, type \u{201c}{}\u{201d} to sign in, then ask again.",
+                        "Abra um terminal, digite \u{201c}{}\u{201d} para entrar na conta e pergunte de novo.",
                         provider.sign_in_command()
                     );
                     self.island.voice.set_report(report);
@@ -1277,14 +1277,14 @@ impl App {
         }
         let said = if failed {
             if report.error.is_empty() {
-                "Something went wrong".to_owned()
+                "Algo deu errado".to_owned()
             } else {
                 report.error.clone()
             }
         } else {
             let plain = crate::voice::plain(&report.reply);
             if plain.trim().is_empty() {
-                "Done".to_owned()
+                "Concluído".to_owned()
             } else {
                 plain
             }
@@ -1309,7 +1309,7 @@ impl App {
             subtitle: if failed {
                 report.hint.clone()
             } else {
-                "Isle Assistant".into()
+                "Assistente Isle".into()
             },
             tone: Some(if failed {
                 crate::look::RED

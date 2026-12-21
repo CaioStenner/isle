@@ -148,7 +148,7 @@ fn count_sleeps() {
 }
 
 impl App {
-    /// The network dropped: "Offline", as GNOME says it, unless its alert is off or a focus session holds alerts
+    /// The network dropped: "Sem conexão", as GNOME says it, unless its alert is off or a focus session holds alerts
     /// back (GNOME's Do Not Disturb in `_postSystemAlert`).
     pub(super) fn online_message(&mut self) {
         if !self.online.take() || !self.settings.alert_network || self.quiet() {
@@ -158,8 +158,8 @@ impl App {
             key: "network",
             // GNOME's `network-wireless-offline` icon, in Isle's own style (OWN_ICONS in widgets.js).
             lead: Lead::Icon("isle-wifi-off-symbolic"),
-            title: "Offline".to_owned(),
-            subtitle: "The network connection was lost".to_owned(),
+            title: "Sem conexão".to_owned(),
+            subtitle: "A conexão de rede foi perdida".to_owned(),
             tone: Some(crate::look::RED),
             action: None,
             millis: STATUS_MS,

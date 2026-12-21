@@ -18,7 +18,7 @@ const QUIET: usize = 2;
 const CODE_RADIUS: f64 = 10.0;
 const CODE_SPACING: f64 = 16.0;
 /// Phones asking shown at once, and rows of any kind (MAX_ASKS_SHOWN, MAX_ROWS); a phone taken off or gone says so
-/// this long, then fades (LEAVING_MS, FADE_MS); "Copied" stays this long on its button (COPIED_MS).
+/// this long, then fades (LEAVING_MS, FADE_MS); "Copiado" stays this long on its button (COPIED_MS).
 const MAX_ASKS: usize = 2;
 const MAX_ROWS: usize = 3;
 const LEAVING: Duration = Duration::from_millis(3000);
@@ -40,9 +40,9 @@ const ROW_SPACING: f64 = 8.0;
 const PILL_PADDING: (f64, f64) = (5.0, 14.0);
 /// How to connect, one short step a line (STEPS), and what the island says of the network (NETWORK_NOTES).
 const STEPS: [&str; 3] = [
-    "Same Wi-Fi as this computer, or its hotspot",
-    "Scan the code with the camera",
-    "Allow it here with the code it shows",
+    "Mesmo Wi-Fi deste computador, ou o hotspot dele",
+    "Leia o código com a câmera",
+    "Permita aqui com o código que ele mostra",
 ];
 /// The signal colours: green, and orange; on glass a quarter towards white.
 const GREEN: [[f64; 3]; 2] = [
@@ -117,9 +117,9 @@ pub struct PhoneView {
 /// What the island says of the network, by its trust.
 fn note(trust: Trust) -> Option<&'static str> {
     match trust {
-        Trust::Public => Some("This network looks public \u{b7} use your phone\u{2019}s hotspot"),
-        Trust::Open => Some("Open Wi-Fi: others nearby could see the files \u{b7} try a hotspot"),
-        Trust::Unknown => Some("Only share on a network you trust"),
+        Trust::Public => Some("Esta rede parece pública \u{b7} use o hotspot do celular"),
+        Trust::Open => Some("Wi-Fi aberto: outros por perto podem ver os arquivos \u{b7} tente um hotspot"),
+        Trust::Unknown => Some("Só compartilhe em uma rede confiável"),
         Trust::Home => None,
     }
 }
@@ -203,7 +203,7 @@ impl PhoneView {
         })
     }
 
-    /// When a row begins to fade, or "Copied" gives its button back.
+    /// When a row begins to fade, or "Copiado" gives its button back.
     pub fn wake_in(&self, now: Instant) -> Option<Duration> {
         let fades = self.leaving.iter().map(|leaving| leaving.since + LEAVING);
         let gone = self
@@ -300,7 +300,7 @@ impl PhoneView {
         // Asked, the rows say it all; with three phones in, the title makes room.
         if asks == 0
             && phones < MAX_ROWS
-            && let Some(title) = cx.line("Scan with your phone", Style::Title)
+            && let Some(title) = cx.line("Leia com o celular", Style::Title)
         {
             let _ = title.draw(cx.context, view.x, y, cx.white(1.0));
             y += title.height + block;
@@ -429,13 +429,13 @@ impl PhoneView {
 
     /// A phone asking: its code, what it is and where from; Deny and Allow answer this phone. The row's bottom.
     fn draw_ask(&self, cx: &Cx, view: Rect, y: f64, ask: &PhoneRow) -> f64 {
-        let deny = pill_width(cx, "Deny");
-        let allow = pill_width(cx, "Allow");
+        let deny = pill_width(cx, "Negar");
+        let allow = pill_width(cx, "Permitir");
         let spacing = cx.px(ROW_SPACING);
         let words_width = (view.w - deny - allow - 2.0 * spacing).max(1.0);
         let code = self.words.line(
             cx,
-            &format!("Code {}", ask.code),
+            &format!("Código {}", ask.code),
             13.0,
             700,
             words_width,
@@ -475,8 +475,8 @@ impl PhoneView {
             deny,
             pill,
         );
-        pill_button(cx, deny_rect, "Deny", false);
-        pill_button(cx, allow_rect, "Allow", true);
+        pill_button(cx, deny_rect, "Negar", false);
+        pill_button(cx, allow_rect, "Permitir", true);
         cx.target(
             deny_rect,
             Action::Shelf(Ask::Phone(PhoneAsk::Answer(ask.id.clone(), false))),
@@ -555,14 +555,14 @@ impl PhoneView {
         let copied = self.copied_at.is_some_and(|at| at + COPIED > cx.now);
         let (words, button, ask) = if shown.firewall {
             (
-                "Phone can\u{2019}t connect? Let Isle through Windows Firewall",
-                "Open",
+                "O celular não conecta? Libere o Isle no Firewall do Windows",
+                "Abrir",
                 PhoneAsk::Firewall,
             )
         } else {
             (
-                "Can\u{2019}t scan? Send the link another way",
-                if copied { "Copied" } else { "Copy link" },
+                "Não consegue ler? Envie o link de outro jeito",
+                if copied { "Copiado" } else { "Copiar link" },
                 PhoneAsk::CopyLink,
             )
         };

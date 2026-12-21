@@ -342,7 +342,7 @@ impl App {
                     title: field("Title", &event.title, 200),
                     date: field("YYYY-MM-DD", &event.date, short),
                     start: field("All day", event.start.as_deref().unwrap_or(""), short),
-                    end: field("Optional", event.end.as_deref().unwrap_or(""), short),
+                    end: field("Opcional", event.end.as_deref().unwrap_or(""), short),
                     status: "Isle Calendar".to_owned(),
                 });
                 page.time_open = false;
@@ -498,21 +498,21 @@ impl App {
         // The same check the time row makes first, in its words (`_add`).
         let (at, to) = (hhmm(&start), hhmm(&end));
         if (!start.is_empty() && at.is_none()) || (!end.is_empty() && to.is_none()) {
-            return refused(page, "Use HH:MM in 24-hour time");
+            return refused(page, "Use HH:MM no formato de 24 horas");
         }
         if let (Some(at), Some(to)) = (at, to)
             && to <= at
         {
-            return refused(page, "End time must be after start time");
+            return refused(page, "O fim deve ser depois do início");
         }
         let parsed = match Parsed::from_fields(&title, &start, &end) {
             Ok(parsed) => parsed,
-            Err(AddError::NoTitle) => return refused(page, "Give the event a title"),
-            Err(_) => return refused(page, "Could not save event"),
+            Err(AddError::NoTitle) => return refused(page, "Dê um título ao evento"),
+            Err(_) => return refused(page, "Não foi possível salvar o evento"),
         };
         match page.own.update(id, &date, parsed) {
             Ok(true) => {}
-            Err(AddError::BadDate) => return refused(page, "Use YYYY-MM-DD for the date"),
+            Err(AddError::BadDate) => return refused(page, "Use AAAA-MM-DD para a data"),
             // Gone meanwhile (or refused): the form closes, the list shows what is.
             Ok(false) | Err(_) => {
                 page.editing = None;
@@ -791,7 +791,7 @@ impl App {
             action: planned
                 .link
                 .clone()
-                .map(|link| ("Join", Action::Calendar(Ask::Join(link)))),
+                .map(|link| ("Entrar", Action::Calendar(Ask::Join(link)))),
             millis: EVENT_ALERT_MS,
             page: Some(Kind::Calendar),
             trail: super::osd::Trail::None,
@@ -1105,7 +1105,7 @@ fn read_cities(before: &[City]) -> Vec<City> {
             RegGetValueW(
                 HKEY_CURRENT_USER,
                 &path,
-                w!("Enable"),
+                w!("Ativar"),
                 RRF_RT_REG_DWORD,
                 None,
                 Some((&raw mut enabled).cast()),
@@ -1127,7 +1127,7 @@ fn read_cities(before: &[City]) -> Vec<City> {
         };
         let name = registry_text(&path, w!("DisplayName"))
             .filter(|name| !name.trim().is_empty())
-            .unwrap_or_else(|| format!("Clock {number}"));
+            .unwrap_or_else(|| format!("Relógio {number}"));
         cities.push(City { name, zone });
     }
     let now = now_wall();

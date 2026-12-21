@@ -35,11 +35,11 @@ impl Agent {
         match self {
             Agent::Claude => (
                 "Claude Code",
-                "Allow, deny or always allow, and when it is done",
+                "Permitir, negar ou sempre permitir, e quando terminar",
             ),
             Agent::Codex => (
                 "Codex",
-                "Allow or deny, and when it is done · in Codex, type /hooks once and allow Isle",
+                "Permitir ou negar, e quando terminar · no Codex, digite /hooks uma vez e permita o Isle",
             ),
         }
     }
@@ -194,7 +194,7 @@ pub fn agent_name(provider: &str) -> &'static str {
     match provider {
         "claude" => "Claude",
         "codex" => "Codex",
-        _ => "Your AI",
+        _ => "Sua IA",
     }
 }
 
@@ -252,7 +252,7 @@ pub fn event_words(event: &Event) -> Words {
     // Said once: the title already says it needs an OK; the tool it asks for, as a question.
     let detail = match event.kind.as_str() {
         "permission" => permission_tool(&event.message)
-            .map(|tool| format!("Allow {tool}?"))
+            .map(|tool| format!("Permitir {tool}?"))
             .unwrap_or_default(),
         "waiting" => String::new(),
         _ => event.message.trim().to_owned(),
@@ -295,7 +295,7 @@ pub fn done_words(event: &Event) -> Words {
     let summary = first_sentence(&event.message);
     Words {
         title: if summary.is_empty() {
-            "Finished".to_owned()
+            "Concluído".to_owned()
         } else {
             summary
         },
@@ -342,8 +342,8 @@ pub fn connected_words(agent: Agent) -> Words {
     Words {
         title: format!("{} is connected", agent.name()),
         subtitle: match agent {
-            Agent::Codex => "In Codex, type /hooks once and allow Isle",
-            Agent::Claude => "Answer it from here when it asks",
+            Agent::Codex => "No Codex, digite /hooks uma vez e permita o Isle",
+            Agent::Claude => "Responda daqui quando ele perguntar",
         }
         .to_owned(),
     }
@@ -351,7 +351,7 @@ pub fn connected_words(agent: Agent) -> Words {
 
 /// The alerts from `provider` could not be turned on (alerts.js's `agentRefused`).
 pub fn refused_title(provider: &str) -> String {
-    format!("Couldn\u{2019}t turn on {} alerts", agent_name(provider))
+    format!("Não foi possível ligar os alertas de {}", agent_name(provider))
 }
 
 /// The model picked for the assistant isn't on `provider`'s plan now: its icon and words (alerts.js's
@@ -366,7 +366,7 @@ pub fn model_switched_words(
         "claude" => "Claude",
         "codex" => "ChatGPT",
         "agy" => "Antigravity",
-        _ => "Your AI",
+        _ => "Sua IA",
     };
     let icon = match provider {
         "claude" => "isle-claude",
@@ -383,7 +383,7 @@ pub fn model_switched_words(
         icon,
         Words {
             title,
-            subtitle: format!("Using {used} for now"),
+            subtitle: format!("Usando {used} por enquanto"),
         },
     )
 }
@@ -730,7 +730,7 @@ mod tests {
             "Claude needs your permission to use Bash.",
         ));
         assert_eq!(asked.title, "Claude needs your OK");
-        assert_eq!(asked.subtitle, "isle · Allow Bash?");
+        assert_eq!(asked.subtitle, "isle · Permitir Bash?");
         let waiting = event_words(&event("waiting", "Claude is waiting for your input"));
         assert_eq!(
             (waiting.title.as_str(), waiting.subtitle.as_str()),
@@ -742,7 +742,7 @@ mod tests {
             (done.title.as_str(), done.subtitle.as_str()),
             ("Fixed the build.", "isle · Claude Code finished")
         );
-        assert_eq!(done_words(&event("done", "")).title, "Finished");
+        assert_eq!(done_words(&event("done", "")).title, "Concluído");
         let request = Request {
             provider: "codex".into(),
             tool: "shell".into(),
@@ -758,9 +758,9 @@ mod tests {
         assert_eq!(tool_line("Bash", ""), "Bash");
         assert_eq!(
             connected_words(Agent::Codex).subtitle,
-            "In Codex, type /hooks once and allow Isle"
+            "No Codex, digite /hooks uma vez e permita o Isle"
         );
-        assert_eq!(refused_title("codex"), "Couldn’t turn on Codex alerts");
+        assert_eq!(refused_title("codex"), "Não foi possível ligar os alertas de Codex");
         let (icon, switched) = model_switched_words("codex", "Plus", "o5", "o4");
         assert_eq!(icon, "isle-openai");
         assert_eq!(switched.title, "ChatGPT Plus doesn’t include o5");

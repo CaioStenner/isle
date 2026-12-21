@@ -234,9 +234,9 @@ impl CallPage {
             ),
             cx.line(
                 if call.video {
-                    "Video call"
+                    "Chamada de vídeo"
                 } else {
-                    "Voice call"
+                    "Chamada de voz"
                 },
                 Style::TrackSubtitle,
             ),
@@ -246,8 +246,8 @@ impl CallPage {
             return;
         };
         let captions = [
-            cx.line(if call.muted { "Muted" } else { "Mute" }, Style::Caption),
-            cx.line("Open", Style::Caption),
+            cx.line(if call.muted { "Mudo" } else { "Silenciar" }, Style::Caption),
+            cx.line("Abrir", Style::Caption),
         ];
         let caption_height = captions
             .iter()

@@ -385,7 +385,7 @@ fn read_png(path: &str) -> Option<ClipboardImage> {
 pub type Saved = std::result::Result<PathBuf, String>;
 
 /// Why a file that left the Shelf can't be saved (GONE).
-const GONE: &str = "It is no longer on the Shelf";
+const GONE: &str = "Não está mais na Prateleira";
 /// Names tried before giving up: "Photo.jpg", "Photo (2).jpg"… (MAX_NAMES).
 const MAX_NAMES: usize = 999;
 
@@ -411,10 +411,10 @@ fn save(source: &Path) -> Saved {
         if err.kind() == io::ErrorKind::NotFound {
             GONE.to_owned()
         } else {
-            "It can\u{2019}t be read".to_owned()
+            "Não pode ser lido".to_owned()
         }
     })?;
-    let dir = downloads().ok_or_else(|| "Downloads can\u{2019}t be written to".to_owned())?;
+    let dir = downloads().ok_or_else(|| "Não é possível gravar em Downloads".to_owned())?;
     std::fs::create_dir_all(&dir).map_err(|err| write_reason(&err))?;
     let name = source
         .file_name()
@@ -448,7 +448,7 @@ fn save(source: &Path) -> Saved {
             }
         };
     }
-    Err("Too many files of that name in Downloads".into())
+    Err("Arquivos demais com esse nome em Downloads".into())
 }
 
 /// The mark of a file come from elsewhere (its `Zone.Identifier` stream, as a phone's files have), kept on its copy:
@@ -468,11 +468,11 @@ fn keep_zone(source: &Path, target: &Path) {
 fn write_reason(err: &io::Error) -> String {
     // ERROR_HANDLE_DISK_FULL, ERROR_DISK_FULL.
     if matches!(err.raw_os_error(), Some(39 | 112)) || err.kind() == io::ErrorKind::StorageFull {
-        "Not enough space in Downloads".into()
+        "Sem espaço suficiente em Downloads".into()
     } else if err.kind() == io::ErrorKind::PermissionDenied
         || err.kind() == io::ErrorKind::ReadOnlyFilesystem
     {
-        "Downloads can\u{2019}t be written to".into()
+        "Não é possível gravar em Downloads".into()
     } else {
         err.to_string()
     }

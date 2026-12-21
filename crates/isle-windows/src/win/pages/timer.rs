@@ -32,7 +32,7 @@ const STEPPER_BUTTON_PADDING: f64 = 6.0;
 const STEPPERS_SPACING: f64 = 8.0;
 /// A length's value: three digits of its 15 px (2.4 em) and its insets, whole.
 const STEPPER_VALUE: f64 = 2.4 * 15.0 + 2.0 * crate::calendar::FIELD_INSET;
-/// With every length on show, a name has room for the longest ("Long break"); the two columns are 8 px apart, and
+/// With every length on show, a name has room for the longest ("Pausa longa"); the two columns are 8 px apart, and
 /// Done is Reset's round button with a tick.
 const WIDE_NAME: f64 = 68.0;
 const DONE_ICON: f64 = 14.0;
@@ -190,7 +190,7 @@ impl TimerPage {
             );
         }
 
-        let start_word = cx.line("Start", Style::StartLabel);
+        let start_word = cx.line("Iniciar", Style::StartLabel);
         let pill_width =
             |label: f64| cx.px(2.0 * START_PADDING.1 + START_ICON + START_SPACING) + label;
         let start_width = pill_width(start_word.map(|w| w.width).unwrap_or(0.0));
@@ -202,11 +202,11 @@ impl TimerPage {
 
         // Start (Pause, Resume) at the right end, Reset before it once a session has begun.
         let word = if view.running {
-            "Pause"
+            "Pausar"
         } else if idle {
-            "Start"
+            "Iniciar"
         } else {
-            "Resume"
+            "Retomar"
         };
         let Some(label) = cx.line(word, Style::StartLabel) else {
             return;
@@ -358,7 +358,7 @@ impl TimerPage {
     /// "More ›" under the two steppers: the rest of what the timer can be set to.
     fn draw_more_row(&self, cx: &Cx, row: Rect) {
         self.draw_row(cx, row, cx.hover(row, HOVER));
-        self.draw_name(cx, row, "More");
+        self.draw_name(cx, row, "Mais");
         let icon = cx.px(MORE_ICON);
         cx.icon(
             "isle-chevron-right-symbolic",

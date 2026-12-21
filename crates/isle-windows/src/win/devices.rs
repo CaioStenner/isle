@@ -447,7 +447,7 @@ fn endpoint(info: DeviceInformation) -> Endpoint {
         .map(|name| name.to_string_lossy())
         .ok()
         .filter(|name| !name.trim().is_empty())
-        .unwrap_or_else(|| "Bluetooth device".into());
+        .unwrap_or_else(|| "Dispositivo Bluetooth".into());
     Endpoint {
         connected: value(CONNECTED)
             .and_then(|v| v.GetBoolean().ok())

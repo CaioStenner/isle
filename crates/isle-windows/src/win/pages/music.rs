@@ -673,7 +673,7 @@ impl Music {
         );
         // Its level in words, right-aligned in at least 46 px before the way back.
         let words = if volume.muted {
-            "Muted".to_owned()
+            "Mudo".to_owned()
         } else {
             format!("{}%", (volume.level * 100.0).round())
         };
@@ -726,7 +726,7 @@ impl Music {
         self.outputs_scroll.set(scroll);
         self.outputs_extent.set((content, list.h));
         if rows.is_empty() {
-            if let Some(none) = cx.line("No outputs", Style::SmallQuiet) {
+            if let Some(none) = cx.line("Sem saídas", Style::SmallQuiet) {
                 let _ = none.draw(
                     cx.context,
                     list.x + (list.w - none.width) / 2.0,
@@ -1929,8 +1929,8 @@ fn ease_quad(t: f64) -> f64 {
 /// Nothing playing: its icon, "Nothing playing" and a hint, centred in the page.
 fn draw_empty(cx: &Cx, area: Rect) {
     let (Some(title), Some(hint)) = (
-        cx.line("Nothing playing", Style::Title),
-        cx.line("Play something in Spotify or on YouTube", Style::Hint),
+        cx.line("Nada tocando", Style::Title),
+        cx.line("Toque algo no Spotify ou no YouTube", Style::Hint),
     ) else {
         return;
     };

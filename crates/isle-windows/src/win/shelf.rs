@@ -48,7 +48,7 @@ const PICTURE: usize = 4;
 const CLIPS: usize = 5;
 const SHELVED: usize = 6;
 const PHONE: usize = 7;
-/// Its timers' ids on the island's window: 14 wakes the page when something on it changes by itself (a "Copied" fades,
+/// Its timers' ids on the island's window: 14 wakes the page when something on it changes by itself (a "Copiado" fades,
 /// the hint forgets a file added, a landing gives up waiting for the file's colour).
 pub const TIMERS: [usize; 3] = [14, 15, 24];
 const WAKE: usize = TIMERS[0];
@@ -874,7 +874,7 @@ fn saved_alert(result: Saved) -> Alert {
                 subtitle: name,
                 tone: Some(crate::look::GREEN),
                 action: Some((
-                    "Show",
+                    "Mostrar",
                     Action::Shelf(Ask::Show(target.to_string_lossy().into_owned())),
                 )),
                 millis: ALERT_MS,

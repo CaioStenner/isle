@@ -64,7 +64,7 @@ const BOX_SPACING: f64 = 4.0;
 /// The plain file sign while a file's own look is read: 0.6 of the icon, at 160 of 255.
 const FILE_SIGN: f64 = ICON * 0.6;
 const FILE_SIGN_OPACITY: f64 = 160.0 / 255.0;
-/// "Copied" over a preview: an 18 px check, shown this long, then fading over 200 ms (COPIED_MS).
+/// "Copiado" over a preview: an 18 px check, shown this long, then fading over 200 ms (COPIED_MS).
 const COPIED_ICON: f64 = 18.0;
 const COPIED: Duration = Duration::from_millis(1100);
 const COPIED_FADE: Duration = Duration::from_millis(200);
@@ -100,9 +100,9 @@ pub enum Tab {
 impl Tab {
     fn label(self) -> &'static str {
         match self {
-            Tab::Clipboard => "Clipboard",
-            Tab::Files => "Files",
-            Tab::Phone => "Phone",
+            Tab::Clipboard => "Área de transf.",
+            Tab::Files => "Arquivos",
+            Tab::Phone => "Celular",
         }
     }
 }
@@ -512,7 +512,7 @@ impl ShelfPage {
         self.added_until = added.then(|| Instant::now() + ADDED);
     }
 
-    /// "Copied" over `uri`'s tile, for a moment.
+    /// "Copiado" over `uri`'s tile, for a moment.
     pub fn flash_copied(&mut self, uri: &str) {
         self.copied.retain(|(other, _)| other != uri);
         self.copied.push((uri.to_owned(), Instant::now()));
@@ -551,7 +551,7 @@ impl ShelfPage {
     }
 
     /// Whether something on it is moving now and needs frames: the light, a landing's flash, a tile arriving, a
-    /// "Copied" fading, the ↓ fading, the views cross-fading.
+    /// "Copiado" fading, the ↓ fading, the views cross-fading.
     pub fn animating(&self) -> bool {
         let now = Instant::now();
         let ms = self.ms(now);
@@ -575,7 +575,7 @@ impl ShelfPage {
             })
     }
 
-    /// How long until something changes on its own (a "Copied" begins to fade, the hint forgets a file added), for
+    /// How long until something changes on its own (a "Copiado" begins to fade, the hint forgets a file added), for
     /// a timer to wake the island then: nothing is drawn while it waits.
     pub fn wake_in(&self) -> Option<Duration> {
         let now = Instant::now();
@@ -744,10 +744,10 @@ impl ShelfPage {
             }
             Tab::Phone => {
                 let middle = area.y + height / 2.0;
-                let width = phone::pill_width(cx, "Stop");
+                let width = phone::pill_width(cx, "Parar");
                 let pill = phone::pill_height(cx);
                 let rect = Rect::new(right - width, middle - pill / 2.0, width, pill);
-                phone::pill_button(cx, rect, "Stop", false);
+                phone::pill_button(cx, rect, "Parar", false);
                 cx.target(rect, Action::Shelf(Ask::Phone(PhoneAsk::Stop)));
             }
         }
@@ -757,7 +757,7 @@ impl ShelfPage {
     /// Phone (`.isle-shelf-phone`): its icon and word, 5 px apart, 10 px in at the left and 12 at the right; its
     /// left edge.
     fn draw_phone_button(&self, cx: &Cx, right: f64, middle: f64) -> f64 {
-        let Some(label) = cx.line("Phone", Style::Small) else {
+        let Some(label) = cx.line("Celular", Style::Small) else {
             return right;
         };
         let icon = cx.px(13.0);
@@ -876,7 +876,7 @@ impl ShelfPage {
         }
     }
 
-    /// One file's tile: its preview with "Copied" over it, × and ↓ over its corners, its name under it.
+    /// One file's tile: its preview with "Copiado" over it, × and ↓ over its corners, its name under it.
     fn draw_tile(&self, cx: &Cx, tile: Rect, item: &ShelfItem, name_size: f64) {
         // Lit under the pointer, eased (`.isle-shelf-tile`'s 120 ms).
         let hover = cx.hovered(tile);
@@ -893,7 +893,7 @@ impl ShelfPage {
             cx.px(PREVIEW),
         );
         self.draw_preview(cx, preview, &item.uri);
-        // "Copied", for a moment.
+        // "Copiado", for a moment.
         if let Some((_, at)) = self.copied.iter().find(|(uri, _)| *uri == item.uri) {
             let gone = cx.now.saturating_duration_since(*at);
             let opacity = if gone < COPIED {

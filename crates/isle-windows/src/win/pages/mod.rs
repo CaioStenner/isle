@@ -103,17 +103,17 @@ impl Kind {
 
     pub fn label(self) -> &'static str {
         match self {
-            Kind::Call => "Call",
+            Kind::Call => "Chamada",
             Kind::Home => "Home",
-            Kind::Music => "Music",
-            Kind::Notifications => "Notifications",
+            Kind::Music => "Música",
+            Kind::Notifications => "Notificações",
             Kind::Timer => "Timer",
-            Kind::Reminders => "Reminders",
-            Kind::Shelf => "Shelf",
-            Kind::Calendar => "Calendar",
+            Kind::Reminders => "Lembretes",
+            Kind::Shelf => "Prateleira",
+            Kind::Calendar => "Calendário",
             Kind::Apps => "Apps",
-            Kind::Devices => "Devices",
-            Kind::Usage => "Usage",
+            Kind::Devices => "Dispositivos",
+            Kind::Usage => "Uso",
         }
     }
 }

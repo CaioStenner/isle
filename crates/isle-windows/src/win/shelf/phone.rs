@@ -310,7 +310,7 @@ impl App {
         }
         let (lans, own) = adapters();
         let Some(lan) = lan(&lans) else {
-            self.phone_error("Not on a network \u{b7} connect to Wi-Fi first");
+            self.phone_error("Sem rede \u{b7} conecte ao Wi-Fi primeiro");
             return;
         };
         let trust = trust(lan.ip);
@@ -328,13 +328,13 @@ impl App {
             Ok(session) => session,
             Err(err) if err.kind() == std::io::ErrorKind::AddrInUse => {
                 self.phone_error(&format!(
-                    "Ports {}\u{2013}{} are all in use \u{b7} try again later",
+                    "As portas {}\u{2013}{} estão todas em uso \u{b7} tente mais tarde",
                     PORTS.0, PORTS.1
                 ));
                 return;
             }
             Err(err) => {
-                self.phone_error(&format!("Couldn\u{2019}t start sharing: {err}"));
+                self.phone_error(&format!("Não foi possível iniciar o compartilhamento: {err}"));
                 return;
             }
         };
@@ -472,9 +472,9 @@ impl App {
                 format!("{} files from your phone", names.len())
             },
             subtitle: if one {
-                "From your phone \u{b7} on the Shelf".into()
+                "Do seu celular \u{b7} na Prateleira".into()
             } else {
-                "On the Shelf".into()
+                "Na Prateleira".into()
             },
             tone: Some(look::GREEN),
             action: None,
@@ -512,8 +512,8 @@ impl App {
                 self.shelf_tell(Alert {
                     key: "phone-stopped",
                     lead: Lead::Icon("isle-smartphone-symbolic"),
-                    title: "Phone sharing stopped".into(),
-                    subtitle: "This computer\u{2019}s network changed".into(),
+                    title: "Compartilhamento com o celular parado".into(),
+                    subtitle: "A rede deste computador mudou".into(),
                     tone: None,
                     action: None,
                     millis: ALERT_MS,
@@ -564,7 +564,7 @@ impl App {
         for id in gone {
             self.shelf.phone.asked.retain(|asked| *asked != id);
         }
-        // The ask just answered on its alert stays its moment, to say how ("Allowed").
+        // The ask just answered on its alert stays its moment, to say how ("Permitido").
         if self.shelf.phone.asked.is_empty() && !self.phone_answered() {
             self.shelf_forget_alert("phone-ask");
         }
@@ -634,7 +634,7 @@ impl App {
                 if let Some(session) = &self.shelf.phone.session {
                     // Isle's own: a secret address, never kept in the history.
                     let own = super::clipboard::put_text(self.island.hwnd, &session.url);
-                    // "Copied" only once it is (another app holding the clipboard refuses it).
+                    // "Copiado" only once it is (another app holding the clipboard refuses it).
                     if own.is_some() {
                         self.shelf.set_own(own);
                         self.island.shelf.phone_copied();
@@ -664,7 +664,7 @@ fn ask_alert(ask: &PhoneRow) -> Alert {
         answer: Some(allow),
         primary: allow,
         ..Button::new(
-            if allow { "Allow" } else { "Deny" },
+            if allow { "Permitir" } else { "Negar" },
             Action::Shelf(Ask::Phone(PhoneAsk::Answer(ask.id.clone(), allow))),
         )
     };
@@ -672,7 +672,7 @@ fn ask_alert(ask: &PhoneRow) -> Alert {
         key: "phone-ask",
         motion: Some(crate::motion::IconMotion::Bounce),
         lead: Lead::Icon("isle-smartphone-symbolic"),
-        title: format!("Allow {} \u{2014} code {}?", ask.device, ask.code),
+        title: format!("Permitir {} \u{2014} código {}?", ask.device, ask.code),
         // A long browser name goes on to a second line rather than losing the code.
         title_lines: 2,
         subtitle: format!("{} \u{b7} the same code on the phone?", ask.address),

@@ -101,7 +101,7 @@ impl HomePage {
         // None picked, or none of the picked pages on: where to pick some, quietly, on one line.
         if cards.is_empty() {
             if let Some(line) = cx.fitted(
-                "Pick cards for Home in Settings \u{2192} Pages \u{2192} Home",
+                "Escolha os cartões da Home em Ajustes \u{2192} Páginas \u{2192} Home",
                 Style::SmallQuiet,
                 area.w,
             ) {
@@ -176,7 +176,7 @@ impl HomePage {
             inner.h - cx.px(BODY_TOP),
         );
         match kind {
-            Kind::Music => empty(cx, body, kind, "Nothing playing"),
+            Kind::Music => empty(cx, body, kind, "Nada tocando"),
             Kind::Calendar => s.calendar.draw_home(cx, inner),
             Kind::Reminders => reminders(cx, body, s.reminders),
             Kind::Notifications => notifications(cx, body, s.notifications),
@@ -565,7 +565,7 @@ fn words(
 fn reminders(cx: &Cx, body: Rect, page: &RemindersPage) {
     let open = page.open_items();
     if open.is_empty() {
-        empty(cx, body, Kind::Reminders, "All done");
+        empty(cx, body, Kind::Reminders, "Tudo feito");
         return;
     }
     let tick = cx.px(TICK);
@@ -682,12 +682,12 @@ fn strike(cx: &Cx, text: &Text, length: u32, x: f64, y: f64, share: f64, opacity
 fn notifications(cx: &Cx, body: Rect, page: &NotificationsPage) {
     let list = page.list.borrow();
     if !list.read() {
-        empty(cx, body, Kind::Notifications, "Open to start reading them");
+        empty(cx, body, Kind::Notifications, "Abra para começar a lê-las");
         return;
     }
     let items = list.items();
     if items.is_empty() {
-        empty(cx, body, Kind::Notifications, "No notifications");
+        empty(cx, body, Kind::Notifications, "Sem notificações");
         return;
     }
     let unseen = list.unseen_count();
@@ -735,7 +735,7 @@ fn notifications(cx: &Cx, body: Rect, page: &NotificationsPage) {
 fn usage(cx: &Cx, body: Rect, page: &UsagePage) {
     let rows = page.home_rows();
     if rows.is_empty() {
-        empty(cx, body, Kind::Usage, "No usage read yet");
+        empty(cx, body, Kind::Usage, "Nenhum uso lido ainda");
         return;
     }
     let row = cx.px(ROW + 10.0);
@@ -806,7 +806,7 @@ fn apps(cx: &Cx, body: Rect, page: &AppsPage) {
     let today = page.today(cx.now);
     let total: i64 = today.iter().map(|app| app.ms.max(0)).sum();
     if total <= 0 {
-        empty(cx, body, Kind::Apps, "Nothing timed today");
+        empty(cx, body, Kind::Apps, "Nada cronometrado hoje");
         return;
     }
     let mut y = body.y - cx.px(6.0);
@@ -819,7 +819,7 @@ fn apps(cx: &Cx, body: Rect, page: &AppsPage) {
         y += text.height + cx.px(8.0);
     }
     if let Some(top) = today.first() {
-        if let Some(text) = cx.line("Most used", Style::Tiny) {
+        if let Some(text) = cx.line("Mais usados", Style::Tiny) {
             let _ = text.draw(cx.context, body.x, y, quiet(cx));
             y += text.height;
         }
@@ -853,7 +853,7 @@ fn apps(cx: &Cx, body: Rect, page: &AppsPage) {
 /// The devices connected, each with its battery.
 fn devices(cx: &Cx, body: Rect, page: &DevicesPage) {
     if page.devices.is_empty() {
-        empty(cx, body, Kind::Devices, "None connected");
+        empty(cx, body, Kind::Devices, "Nenhum conectado");
         return;
     }
     let row = cx.px(ROW + 6.0);
@@ -915,13 +915,13 @@ fn timer(cx: &Cx, inner: Rect, page: &TimerPage, now_ms: i64) {
         1.0 - remaining as f64 / view.duration_ms as f64
     };
     let verb = if view.running {
-        "Pause"
+        "Pausar"
     } else if idle {
-        "Start"
+        "Iniciar"
     } else {
-        "Resume"
+        "Retomar"
     };
-    let names: Vec<Option<Text>> = [verb, "Stop"]
+    let names: Vec<Option<Text>> = [verb, "Parar"]
         .iter()
         .map(|name| cx.line(name, Style::Tiny))
         .collect();

@@ -311,8 +311,8 @@ impl VoiceView {
                 self.steps.clear();
                 self.working_at = now;
             }
-            let done = if step == "Asking to run it\u{2026}" {
-                "Asked to run it".to_owned()
+            let done = if step == "Pedindo para executar\u{2026}" {
+                "Pedido para executar enviado".to_owned()
             } else {
                 step.trim_end_matches('\u{2026}').to_owned()
             };
@@ -459,7 +459,7 @@ impl VoiceView {
             return text.replace("Super+I", &self.shortcut);
         }
         text.replace("press Super+I", "open the assistant")
-            .replace("Press Super+I", "Open the assistant")
+            .replace("Press Super+I", "Abrir o assistente")
     }
 
     /// Each frame: eases the mic and the glow, moves the face (`_tick`). `pointer` is the pointer on the screen,
@@ -756,7 +756,7 @@ impl VoiceView {
             let now = epoch_s();
             if now - self.step_at > STILL_WORKING_S {
                 let text = format!(
-                    "Still working \u{b7} {}",
+                    "Ainda trabalhando \u{b7} {}",
                     crate::voice::elapsed(now - self.working_at)
                 );
                 if let Some(p) = self.para(graphics, scale, SMALL, &text, width, true, None) {
@@ -1044,7 +1044,7 @@ impl VoiceView {
                     cx.graphics,
                     cx.scale,
                     SMALL,
-                    "Started a new chat",
+                    "Nova conversa iniciada",
                     width,
                     true,
                     None,
@@ -1060,7 +1060,7 @@ impl VoiceView {
                     quiet(0.6, 0.73),
                 );
                 if let Some(word) =
-                    self.para(cx.graphics, cx.scale, SMALL_BOLD, "Undo", width, true, None)
+                    self.para(cx.graphics, cx.scale, SMALL_BOLD, "Desfazer", width, true, None)
                 {
                     let button = Rect::new(
                         x + text.w + px(8.0),
@@ -1209,7 +1209,7 @@ impl VoiceView {
                 draw_para(cx.context, &laid.paras[i], x, y + px(4.0), quiet(0.5, 0.67))
             }
             Part::SignIn => {
-                let (word, ask) = ("Sign in", Ask::SignIn);
+                let (word, ask) = ("Entrar", Ask::SignIn);
                 if let Some(p) =
                     self.para(cx.graphics, cx.scale, SMALL_BOLD, word, width, true, None)
                 {
@@ -1341,7 +1341,7 @@ impl VoiceView {
             if words || !self.entry.text.is_empty() {
                 &self.entry.text
             } else {
-                "Ask anything\u{2026}"
+                "Pergunte qualquer coisa\u{2026}"
             },
             1e5,
             true,
@@ -1415,7 +1415,7 @@ impl VoiceView {
             cx.graphics,
             cx.scale,
             SMALL_BOLD,
-            "Conversation",
+            "Conversa",
             width,
             true,
             None,

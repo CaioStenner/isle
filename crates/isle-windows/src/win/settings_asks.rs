@@ -154,7 +154,7 @@ fn shown(file: &str, name: &str) -> String {
     }
 }
 
-/// The Add menu at `at` on the screen: "Copied from lately" and "Open now", each heading greyed with its programs
+/// The Add menu at `at` on the screen: "Copiados recentemente" and "Abertos agora", each heading greyed with its programs
 /// under it; the place of the one picked among `recent` then `open`.
 fn menu(
     owner: HWND,
@@ -165,7 +165,7 @@ fn menu(
     unsafe {
         let menu = CreatePopupMenu().ok()?;
         let mut place = 0usize;
-        for (heading, programs) in [("Copied from lately", recent), ("Open now", open)] {
+        for (heading, programs) in [("Copiados recentemente", recent), ("Abertos agora", open)] {
             if programs.is_empty() {
                 continue;
             }
@@ -183,7 +183,7 @@ fn menu(
                 menu,
                 MF_STRING | MF_GRAYED,
                 0,
-                w!("Open the app first, then add it here"),
+                w!("Abra o app primeiro e depois adicione aqui"),
             );
         }
         let picked = TrackPopupMenuEx(

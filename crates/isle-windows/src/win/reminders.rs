@@ -447,7 +447,7 @@ impl App {
                 title: text,
                 // Its words are the point: two lines, as a meeting's title.
                 title_lines: 2,
-                subtitle: "Reminder".to_owned(),
+                subtitle: "Lembrete".to_owned(),
                 tone: None,
                 action: None,
                 millis: REMINDER_MS,

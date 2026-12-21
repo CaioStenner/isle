@@ -32,13 +32,13 @@ pub const SECTIONS: [Section; 7] = [
 impl Section {
     pub fn name(self) -> &'static str {
         match self {
-            Self::Island => "Island",
-            Self::Calendar => "Calendar",
-            Self::Pages => "Pages",
-            Self::Alerts => "Alerts",
-            Self::Usage => "AI Usage",
-            Self::Assistant => "Assistant",
-            Self::About => "About",
+            Self::Island => "Ilha",
+            Self::Calendar => "Calendário",
+            Self::Pages => "Páginas",
+            Self::Alerts => "Alertas",
+            Self::Usage => "Uso de IA",
+            Self::Assistant => "Assistente",
+            Self::About => "Sobre",
         }
     }
 }
@@ -76,16 +76,16 @@ impl Plan {
 
     fn subtitle(self) -> &'static str {
         match self {
-            Plan::Claude => "Signed in with Claude Code",
-            Plan::Codex => "Signed in with Codex",
-            Plan::Agy => "Read with agy when the Usage page opens, at most every 30 minutes",
+            Plan::Claude => "Conectado com o Claude Code",
+            Plan::Codex => "Conectado com o Codex",
+            Plan::Agy => "Lido com o agy quando a página Uso abre, no máximo a cada 30 minutos",
         }
     }
 }
 
 /// Each plan's place on the Usage page, as a choice; and the shares of a limit that warn (50 to 99, 50 to 100:
 /// GNOME's spin rows, as a list to pick from).
-const PLACES: [&str; 3] = ["First", "Second", "Third"];
+const PLACES: [&str; 3] = ["Primeiro", "Segundo", "Terceiro"];
 const PERCENTS: [&str; 51] = [
     "50%", "51%", "52%", "53%", "54%", "55%", "56%", "57%", "58%", "59%", "60%", "61%", "62%",
     "63%", "64%", "65%", "66%", "67%", "68%", "69%", "70%", "71%", "72%", "73%", "74%", "75%",
@@ -112,7 +112,7 @@ pub enum Key {
     IslandClock,
     ShowDate,
     ReserveTop,
-    /// The strip "Its own space" keeps, from glass to black (GNOME's Top bar).
+    /// The strip "Espaço próprio" keeps, from glass to black (GNOME's Top bar).
     TopBar,
     OpenOnHover,
     HideInFullscreen,
@@ -269,7 +269,7 @@ const PROVIDERS: [(&str, &str); 3] = [
 /// The AIs Settings offers: "auto" first, then only those of `installed` (their ids), as prefs.js offers only what is
 /// on the computer; and the one picked in Settings even if it has since been removed.
 pub fn offered_providers(installed: &[&str], picked: &str) -> Vec<(&'static str, &'static str)> {
-    let mut offered = vec![("auto", "Automatic")];
+    let mut offered = vec![("auto", "Automático")];
     offered.extend(
         PROVIDERS
             .iter()
@@ -295,13 +295,13 @@ fn installed_ids() -> Vec<&'static str> {
         .collect()
 }
 
-/// What Automatic is called: with the AI it will ask (`automatic`, its id), as prefs.js's "Automatic (Claude Code)".
+/// What Automatic is called: with the AI it will ask (`automatic`, its id), as prefs.js's "Automático (Claude Code)".
 fn automatic_name(automatic: Option<&str>) -> &'static str {
     match automatic {
-        Some("claude") => "Automatic (Claude Code)",
-        Some("codex") => "Automatic (Codex)",
-        Some("agy") => "Automatic (Antigravity)",
-        _ => "Automatic",
+        Some("claude") => "Automático (Claude Code)",
+        Some("codex") => "Automático (Codex)",
+        Some("agy") => "Automático (Antigravity)",
+        _ => "Automático",
     }
 }
 
@@ -320,7 +320,7 @@ fn provider_names(
         .iter()
         .enumerate()
         .map(|(i, (_, name))| match (i, offered.len()) {
-            (0, 1) => "None installed",
+            (0, 1) => "Nenhum instalado",
             (0, _) => automatic_name(automatic),
             _ => *name,
         })
@@ -336,60 +336,60 @@ fn provider_names(
     made
 }
 const KEEP: [(&str, &str); 3] = [
-    ("day", "Until midnight"),
-    ("idle-2h", "2 hours without a word"),
-    ("idle-30m", "30 minutes without a word"),
+    ("day", "Até meia-noite"),
+    ("idle-2h", "2 horas sem uma palavra"),
+    ("idle-30m", "30 minutos sem uma palavra"),
 ];
 const KEEP_NAMES: [&str; 3] = [
-    "Until midnight",
-    "2 hours without a word",
-    "30 minutes without a word",
+    "Até meia-noite",
+    "2 horas sem uma palavra",
+    "30 minutos sem uma palavra",
 ];
 /// The bot's shapes as Settings names them (bot.js's and botMascots.js's labels, in their order).
 const SHAPE_NAMES: [&str; 25] = [
-    "Circle",
-    "Pebble",
+    "Círculo",
+    "Seixo",
     "Squircle",
-    "Capsule",
-    "Cloud",
-    "Hexagon",
-    "Drop",
-    "Ghost",
-    "Cat",
-    "Bunny",
-    "Bull",
-    "Star",
-    "Shield",
-    "Rocket",
-    "Speech bubble",
-    "Light bulb",
-    "Brain",
-    "Book",
-    "Mug",
-    "Magnifier",
-    "Controller",
-    "Witch hat",
-    "Paint brush",
-    "Sprout",
-    "Watering can",
+    "Cápsula",
+    "Nuvem",
+    "Hexágono",
+    "Gota",
+    "Fantasma",
+    "Gato",
+    "Coelho",
+    "Touro",
+    "Estrela",
+    "Escudo",
+    "Foguete",
+    "Balão de fala",
+    "Lâmpada",
+    "Cérebro",
+    "Livro",
+    "Caneca",
+    "Lupa",
+    "Controle",
+    "Chapéu de bruxa",
+    "Pincel",
+    "Broto",
+    "Regador",
 ];
 /// Natural, then Isle's colours (bot.js's COLORS), then one of the user's own (prefs.js's `customColor`).
 const COLOR_NAMES: [&str; 13] = [
-    "Natural: each object\u{2019}s own colours",
-    "Cloud",
-    "Ink",
-    "Peach",
+    "Natural: as cores de cada objeto",
+    "Nuvem",
+    "Tinta",
+    "Pêssego",
     "Coral",
-    "Amber",
-    "Mint",
-    "Teal",
-    "Sky",
-    "Lavender",
-    "Rose",
-    "Graphite",
-    "Your own colour",
+    "Âmbar",
+    "Menta",
+    "Verde-azulado",
+    "Céu",
+    "Lavanda",
+    "Rosa",
+    "Grafite",
+    "Sua própria cor",
 ];
-const GLOW_NAMES: [&str; 3] = ["Its colour", "Violet to cyan", "Your own colour"];
+const GLOW_NAMES: [&str; 3] = ["A cor dele", "Violeta a ciano", "Sua própria cor"];
 /// The colour Windows' colour dialog starts at while none of the user's own is set (prefs.js's).
 const OWN_COLOR_START: [u8; 3] = [0x8e, 0x7d, 0xff];
 
@@ -561,8 +561,8 @@ fn assistant(settings: &Settings) -> Vec<Group> {
     let mut notes = vec![
         Row {
             key: Key::AboutAi(0),
-            title: "Three AIs work with Isle",
-            subtitle: "Claude Code, Codex (ChatGPT) and Antigravity. Install one, sign in, and Isle finds it",
+            title: "Três IAs funcionam com o Isle",
+            subtitle: "Claude Code, Codex (ChatGPT) e Antigravity. Instale uma, entre na conta e o Isle a encontra",
             control: Control::Note,
         },
         Row {
@@ -570,8 +570,8 @@ fn assistant(settings: &Settings) -> Vec<Group> {
             title: "Claude Code",
             subtitle: how(
                 "claude",
-                "Installed on this PC. Not signed in yet? Run claude in a terminal",
-                "In PowerShell: irm https://claude.ai/install.ps1 | iex. Then run claude and sign in",
+                "Instalado neste PC. Ainda não entrou? Execute claude em um terminal",
+                "No PowerShell: irm https://claude.ai/install.ps1 | iex. Depois execute claude e entre na conta",
             ),
             control: Control::Note,
         },
@@ -580,8 +580,8 @@ fn assistant(settings: &Settings) -> Vec<Group> {
             title: "Codex (ChatGPT)",
             subtitle: how(
                 "codex",
-                "Installed on this PC. Not signed in yet? Run codex login in a terminal",
-                "Install Node.js, then in a terminal: npm i -g @openai/codex. Then run codex login",
+                "Instalado neste PC. Ainda não entrou? Execute codex login em um terminal",
+                "Instale o Node.js e, em um terminal: npm i -g @openai/codex. Depois execute codex login",
             ),
             control: Control::Note,
         },
@@ -590,128 +590,128 @@ fn assistant(settings: &Settings) -> Vec<Group> {
             title: "Antigravity",
             subtitle: how(
                 "agy",
-                "Installed on this PC. Not signed in yet? Run agy in a terminal",
-                "Get its installer at antigravity.google, then run agy and sign in with Google",
+                "Instalado neste PC. Ainda não entrou? Execute agy em um terminal",
+                "Pegue o instalador em antigravity.google, depois execute agy e entre com o Google",
             ),
             control: Control::Note,
         },
         Row {
             key: Key::AboutAi(4),
-            title: "Your own subscription",
-            subtitle: "Isle has no AI or account of its own: answers use your plan with that AI, and count toward it",
+            title: "Sua própria assinatura",
+            subtitle: "O Isle não tem IA nem conta própria: as respostas usam o seu plano nessa IA e contam nele",
             control: Control::Note,
         },
         Row {
             key: Key::AboutAi(5),
-            title: "What leaves this computer",
-            subtitle: "What you ask, and what you let it see above, goes to the AI you picked, nowhere else",
+            title: "O que sai deste computador",
+            subtitle: "O que você pergunta e deixa ela ver vai para a IA escolhida, e para mais nenhum lugar",
             control: Control::Note,
         },
     ];
     if installed.contains(&"agy") {
         notes.push(Row {
             key: Key::AboutAi(6),
-            title: "Antigravity\u{2019}s terms",
-            subtitle: "Its terms bar third-party tools; Isle runs only the official agy, at your own risk",
+            title: "Termos do Antigravity",
+            subtitle: "Os termos dele proíbem ferramentas de terceiros; o Isle só executa o agy oficial, por sua conta e risco",
             control: Control::Note,
         });
     }
     vec![
         Group {
-            title: "Assistant",
+            title: "Assistente",
             rows: vec![
                 Row {
                     key: Key::VoiceAssistant,
-                    title: "AI Assistant",
+                    title: "Assistente de IA",
                     subtitle: if installed.is_empty() {
-                        "Off until Isle finds an AI: install one of the three below"
+                        "Desligado até o Isle encontrar uma IA: instale uma das três abaixo"
                     } else {
-                        "The shortcut and the \u{2726} in the open island. Off: Isle never asks an AI"
+                        "O atalho e o \u{2726} na ilha aberta. Desligado: o Isle nunca consulta uma IA"
                     },
                     control: Control::Switch,
                 },
                 Row {
                     key: Key::VoiceShortcut,
-                    title: "Shortcut",
-                    subtitle: "Opens the assistant, ready to type to",
+                    title: "Atalho",
+                    subtitle: "Abre o assistente, pronto para você digitar",
                     control: Control::Recorder,
                 },
                 Row {
                     key: Key::VoiceProvider,
-                    title: "AI to answer",
+                    title: "IA que responde",
                     subtitle: if offered.len() > 1 {
-                        "Which AI answers, signed in as you"
+                        "Qual IA responde, com a sua conta"
                     } else {
-                        "Install Claude Code, Codex or Antigravity (agy), and sign in"
+                        "Instale o Claude Code, o Codex ou o Antigravity e entre"
                     },
                     control: Control::Choice(provider_names(&offered, automatic)),
                 },
                 Row {
                     key: Key::VoiceModel,
-                    title: "Model",
+                    title: "Modelo",
                     subtitle: model_about,
                     control: Control::Choice(model_names),
                 },
                 Row {
                     key: Key::KeepChat,
-                    title: "Keep the conversation",
-                    subtitle: "Never more than a day; then it is deleted, with the AI\u{2019}s copy",
+                    title: "Manter a conversa",
+                    subtitle: "No máximo um dia; depois é apagada, com a cópia da IA",
                     control: Control::Choice(&KEEP_NAMES),
                 },
                 // Clickable only while there is one (prefs.js's `clearChat`).
                 Row {
                     key: Key::ClearChat,
-                    title: "Clear the conversation now",
+                    title: "Limpar a conversa agora",
                     subtitle: if chat {
-                        "Deletes it here and the AI\u{2019}s copy of it"
+                        "Apaga aqui e a cópia dela na IA"
                     } else {
-                        "There is no conversation to clear"
+                        "Não há conversa para limpar"
                     },
                     control: if chat {
-                        Control::Button("Clear\u{2026}")
+                        Control::Button("Limpar\u{2026}")
                     } else {
                         Control::Note
                     },
                 },
                 Row {
                     key: Key::UseSelection,
-                    title: "Use selected text",
-                    subtitle: "The AI sees what you select; never from terminals or password managers",
+                    title: "Usar o texto selecionado",
+                    subtitle: "A IA vê o que você seleciona; nunca de terminais ou gerenciadores de senha",
                     control: Control::Switch,
                 },
                 Row {
                     key: Key::ReadNotifications,
-                    title: "Read notifications",
-                    subtitle: "Let the AI read your recent notifications when you ask about them",
+                    title: "Ler notificações",
+                    subtitle: "Deixa a IA ler suas notificações recentes quando você perguntar sobre elas",
                     control: Control::Switch,
                 },
             ],
         },
         Group {
-            title: "Look",
+            title: "Aparência",
             rows: vec![
                 Row {
                     key: Key::BotShape,
-                    title: "Shape",
-                    subtitle: "How the assistant looks",
+                    title: "Forma",
+                    subtitle: "Como o assistente aparece",
                     control: Control::Picker(&SHAPE_NAMES, Tiles::BotShape),
                 },
                 Row {
                     key: Key::BotColor,
-                    title: "Colour",
-                    subtitle: "Its body, and the light it brings to the island",
+                    title: "Cor",
+                    subtitle: "O corpo dele e a luz que ele traz à ilha",
                     control: Control::Picker(&COLOR_NAMES, Tiles::BotColor),
                 },
                 Row {
                     key: Key::BotGlow,
-                    title: "Glow",
-                    subtitle: "The light along the island\u{2019}s edge while the assistant is open",
+                    title: "Brilho",
+                    subtitle: "A luz na borda da ilha enquanto o assistente está aberto",
                     control: Control::Choice(&GLOW_NAMES),
                 },
             ],
         },
         Group {
-            title: "About the AI",
+            title: "Sobre a IA",
             rows: notes,
         },
     ]
@@ -727,36 +727,36 @@ fn clipboard(settings: &Settings) -> Vec<Group> {
         .map(|(place, name)| Row {
             key: Key::IgnoredApp(place),
             title: kept(name),
-            subtitle: "Copies made in it are never kept",
-            control: Control::Button("Remove"),
+            subtitle: "Cópias feitas nela nunca são guardadas",
+            control: Control::Button("Remover"),
         })
         .collect();
     never.push(Row {
         key: Key::AddIgnoredApp,
-        title: "Add an app",
-        subtitle: "One that copied lately, or one open now",
-        control: Control::Button("Add\u{2026}"),
+        title: "Adicionar um app",
+        subtitle: "Um que copiou recentemente, ou um aberto agora",
+        control: Control::Button("Adicionar\u{2026}"),
     });
     vec![
         Group {
-            title: "Clipboard",
+            title: "Área de transferência",
             rows: vec![
                 Row {
                     key: Key::ClipboardHistory,
-                    title: "Keep clipboard history",
-                    subtitle: "What you copy; passwords from password managers are never kept",
+                    title: "Guardar o histórico da área de transferência",
+                    subtitle: "O que você copia; senhas de gerenciadores de senha nunca são guardadas",
                     control: Control::Switch,
                 },
                 Row {
                     key: Key::ClearClipboard,
-                    title: "Clear history",
-                    subtitle: "Pinned items are kept",
-                    control: Control::Button("Clear\u{2026}"),
+                    title: "Limpar histórico",
+                    subtitle: "Itens fixados são mantidos",
+                    control: Control::Button("Limpar\u{2026}"),
                 },
             ],
         },
         Group {
-            title: "Never keep copies from",
+            title: "Nunca guardar cópias de",
             rows: never,
         },
     ]
@@ -774,7 +774,7 @@ fn about(settings: &Settings) -> Vec<Group> {
     );
     vec![
         Group {
-            title: "Updates",
+            title: "Atualizações",
             rows: vec![
                 Row {
                     key: Key::Update,
@@ -784,37 +784,37 @@ fn about(settings: &Settings) -> Vec<Group> {
                 },
                 Row {
                     key: Key::CheckUpdates,
-                    title: "Look for new versions",
-                    subtitle: "Once a day, on GitHub; Isle says when one is out and updates in a click",
+                    title: "Procurar novas versões",
+                    subtitle: "Uma vez por dia, no GitHub; o Isle avisa e atualiza com um clique",
                     control: Control::Switch,
                 },
             ],
         },
         Group {
-            title: "Help",
+            title: "Ajuda",
             rows: vec![Row {
                 key: Key::BugReport,
-                title: "Copy a bug report",
+                title: "Copiar um relatório de erro",
                 subtitle: if notes.report_copied {
-                    "Copied: paste it in a new issue at github.com/zickrian/isle/issues"
+                    "Copiado: cole em uma nova issue em github.com/zickrian/isle/issues"
                 } else {
-                    "Versions, displays, settings, recent errors; nothing personal"
+                    "Versões, telas, ajustes, erros recentes; nada pessoal"
                 },
                 // Copied, the button leads to where it is pasted.
                 control: Control::Button(if notes.report_copied {
-                    "Open GitHub"
+                    "Abrir o GitHub"
                 } else {
-                    "Copy"
+                    "Copiar"
                 }),
             }],
         },
         Group {
-            title: "Settings",
+            title: "Ajustes",
             rows: vec![Row {
                 key: Key::ResetSettings,
-                title: "Reset all settings",
-                subtitle: "Back to how Isle came; your data stays",
-                control: Control::Button("Reset"),
+                title: "Redefinir todos os ajustes",
+                subtitle: "Volta ao jeito que o Isle veio; seus dados ficam",
+                control: Control::Button("Redefinir"),
             }],
         },
     ]
@@ -823,9 +823,9 @@ fn about(settings: &Settings) -> Vec<Group> {
 /// What the top bar's row says of its shade (prefs.js's `topBarRow`).
 fn top_bar_words(level: u8) -> &'static str {
     match level {
-        0 => "See-through glass",
-        100.. => "The island blends into the bar",
-        _ => kept(&format!("{level}% black")),
+        0 => "Vidro transparente",
+        100.. => "A ilha se mistura com a barra",
+        _ => kept(&format!("{level}% preto")),
     }
 }
 
@@ -833,47 +833,47 @@ fn top_bar_words(level: u8) -> &'static str {
 /// only the alert at the start.
 pub const EVENT_ALERT_MINUTES: [u32; 8] = [0, 1, 2, 5, 10, 15, 30, 60];
 /// Settings → Seconds' choices, in `Seconds`' order (prefs.js's).
-const SECONDS: [&str; 3] = ["As system", "Show", "Hide"];
+const SECONDS: [&str; 3] = ["Como o sistema", "Mostrar", "Ocultar"];
 
 const EVENT_ALERT_NAMES: [&str; 8] = [
-    "At the start only",
-    "1 minute",
-    "2 minutes",
-    "5 minutes",
-    "10 minutes",
-    "15 minutes",
-    "30 minutes",
-    "1 hour",
+    "Só no início",
+    "1 minuto",
+    "2 minutos",
+    "5 minutos",
+    "10 minutos",
+    "15 minutos",
+    "30 minutos",
+    "1 hora",
 ];
 
 /// The choices for the rows of GNOME's spin buttons: the rest before opening (60 to 1000 ms), and how long the
 /// closed island waits before hiding (1 to 60 s).
 pub const HOVER_DELAYS: [u32; 7] = [60, 120, 200, 300, 500, 750, 1000];
 const HOVER_DELAY_NAMES: [&str; 7] = [
-    "60 ms", "120 ms", "200 ms", "300 ms", "500 ms", "750 ms", "1 second",
+    "60 ms", "120 ms", "200 ms", "300 ms", "500 ms", "750 ms", "1 segundo",
 ];
 pub const AUTO_HIDE_DELAYS: [u32; 7] = [1, 2, 3, 5, 10, 30, 60];
 const AUTO_HIDE_DELAY_NAMES: [&str; 7] = [
-    "1 second",
-    "2 seconds",
-    "3 seconds",
-    "5 seconds",
-    "10 seconds",
-    "30 seconds",
-    "1 minute",
+    "1 segundo",
+    "2 segundos",
+    "3 segundos",
+    "5 segundos",
+    "10 segundos",
+    "30 segundos",
+    "1 minuto",
 ];
 
 /// The pages that can have a shortcut, by their names in Settings (`win/shortcuts.rs`' order), and their titles.
 const SHORTCUT_PAGES: [(&str, &str); 9] = [
-    ("music", "Music"),
-    ("notifications", "Notifications"),
+    ("music", "Música"),
+    ("notifications", "Notificações"),
     ("focus", "Timer"),
-    ("reminders", "Reminders"),
-    ("shelf", "Shelf"),
-    ("calendar", "Calendar"),
+    ("reminders", "Lembretes"),
+    ("shelf", "Prateleira"),
+    ("calendar", "Calendário"),
     ("apps", "Apps"),
-    ("devices", "Devices"),
-    ("usage", "Usage"),
+    ("devices", "Dispositivos"),
+    ("usage", "Uso"),
 ];
 
 /// The choice nearest `value` in `choices`.
@@ -961,30 +961,30 @@ fn listed(section: Section, settings: &Settings) -> Vec<Group> {
         Section::Island => {
             let mut look = vec![Row {
                 key: Key::Look,
-                title: "Island",
-                subtitle: "Black, or glass that shows what is behind it, blurred",
-                control: Control::Picker(&["Black", "Glass"], Tiles::Look),
+                title: "Ilha",
+                subtitle: "Preto, ou vidro que mostra o que está atrás, desfocado",
+                control: Control::Picker(&["Preto", "Vidro"], Tiles::Look),
             }];
             if settings.look == Look::Glass {
                 look.push(Row {
                     key: Key::GlassTint,
-                    title: "Glass",
-                    subtitle: "From clear glass to dark smoked glass",
-                    control: Control::Slider("Clear", "Dark"),
+                    title: "Vidro",
+                    subtitle: "Do vidro claro ao vidro fumê escuro",
+                    control: Control::Slider("Claro", "Escuro"),
                 });
             }
             look.push(Row {
                 key: Key::Shape,
-                title: "Shape",
-                subtitle: "Joined to the top of the screen, or floating free",
-                control: Control::Picker(&["Notch", "Pill"], Tiles::Shape),
+                title: "Forma",
+                subtitle: "Colada ao topo da tela, ou flutuando solta",
+                control: Control::Picker(&["Notch", "Pílula"], Tiles::Shape),
             });
             // Only a floating pill splits (prefs.js's `split.visible = !notch`).
             if settings.shape == Shape::Pill {
                 look.push(Row {
                     key: Key::SplitPills,
-                    title: "Split pills",
-                    subtitle: "Show each activity in its own pill, up to three",
+                    title: "Pílulas divididas",
+                    subtitle: "Mostra cada atividade na própria pílula, até três",
                     control: Control::Switch,
                 });
             }
@@ -992,175 +992,175 @@ fn listed(section: Section, settings: &Settings) -> Vec<Group> {
             // most OPEN_SHARE of its width (docs/platforms.md). What came after main's rows follows them.
             look.push(Row {
                 key: Key::CaptureButton,
-                title: "Capture button",
-                subtitle: "A button in the open island to take a screenshot",
+                title: "Botão de captura",
+                subtitle: "Um botão na ilha aberta para tirar uma captura de tela",
                 control: Control::Switch,
             });
             look.push(Row {
                 key: Key::IconOnlyTabs,
-                title: "Icon-only tabs",
-                subtitle: "Tabs show their icons only, for a clean, simple island",
+                title: "Abas só com ícones",
+                subtitle: "As abas mostram só os ícones, para uma ilha limpa e simples",
                 control: Control::Switch,
             });
             let mut behaviour = vec![Row {
                 key: Key::OpenOnHover,
-                title: "Open on hover",
-                subtitle: "Rest the pointer on the island to open it; a click always does",
+                title: "Abrir ao passar o mouse",
+                subtitle: "Descanse o ponteiro na ilha para abri-la; um clique sempre abre",
                 control: Control::Switch,
             }];
             if settings.open_on_hover {
                 behaviour.push(Row {
                     key: Key::HoverDelay,
-                    title: "Hover delay",
-                    subtitle: "How long the pointer rests before the island opens",
+                    title: "Atraso ao passar o mouse",
+                    subtitle: "Quanto tempo o ponteiro descansa antes de a ilha abrir",
                     control: Control::Choice(&HOVER_DELAY_NAMES),
                 });
             }
             behaviour.push(Row {
                 key: Key::HoverTabs,
-                title: "Switch tabs on hover",
-                subtitle: "Rest the pointer on a tab to turn to its page",
+                title: "Trocar de aba ao passar o mouse",
+                subtitle: "Descanse o ponteiro numa aba para ir à página dela",
                 control: Control::Switch,
             });
             behaviour.push(Row {
                 key: Key::ReserveTop,
-                title: "Windows and the island",
-                subtitle: "Its own space: windows stay below the island, as below a notch",
-                control: Control::Picker(&["Over windows", "Its own space"], Tiles::Space),
+                title: "Janelas e a ilha",
+                subtitle: "Espaço próprio: as janelas ficam abaixo da ilha, como abaixo de um notch",
+                control: Control::Picker(&["Sobre as janelas", "Espaço próprio"], Tiles::Space),
             });
             // Only while there is a strip to shade, right below the choice that keeps it.
             if settings.reserve_top {
                 behaviour.push(Row {
                     key: Key::TopBar,
-                    title: "Top bar",
+                    title: "Barra superior",
                     subtitle: top_bar_words(settings.top_bar_opacity),
-                    control: Control::Slider("Glass", "Black"),
+                    control: Control::Slider("Vidro", "Preto"),
                 });
             }
             behaviour.push(Row {
                 key: Key::AutoHide,
-                title: "Auto-hide",
-                subtitle: "Hide the closed island; point at its place to bring it back",
-                control: Control::Picker(&["Off", "Always", "Window at the top"], Tiles::AutoHide),
+                title: "Ocultar automático",
+                subtitle: "Oculta a ilha fechada; aponte para o lugar dela para trazê-la de volta",
+                control: Control::Picker(&["Desligado", "Sempre", "Janela no topo"], Tiles::AutoHide),
             });
             // The wait counts wherever the island hides on its own (prefs.js's `hideDelay`).
             if settings.auto_hide != AutoHide::Off {
                 behaviour.push(Row {
                     key: Key::AutoHideDelay,
-                    title: "Hide after",
-                    subtitle: "How long the closed island waits with the pointer away",
+                    title: "Ocultar depois de",
+                    subtitle: "Quanto tempo a ilha fechada espera com o ponteiro longe",
                     control: Control::Choice(&AUTO_HIDE_DELAY_NAMES),
                 });
                 behaviour.push(Row {
                     key: Key::SmallTab,
-                    title: "Small tab",
-                    subtitle: "Leave a small tab at the top when the island hides",
+                    title: "Aba pequena",
+                    subtitle: "Deixa uma aba pequena no topo quando a ilha se oculta",
                     control: Control::Switch,
                 });
             }
             behaviour.push(Row {
                 key: Key::IslandMonitor,
-                title: "Display",
-                subtitle: "With more than one display, where the island is",
+                title: "Tela",
+                subtitle: "Com mais de uma tela, onde fica a ilha",
                 control: Control::Picker(
-                    &["Main display", "Display in use", "All displays"],
+                    &["Tela principal", "Tela em uso", "Todas as telas"],
                     Tiles::Display,
                 ),
             });
             behaviour.push(Row {
                 key: Key::HideInFullscreen,
-                title: "Hide in full screen",
-                subtitle: "Out of the way of games, videos and anything full screen",
+                title: "Ocultar em tela cheia",
+                subtitle: "Sai da frente de jogos, vídeos e de tudo em tela cheia",
                 control: Control::Switch,
             });
             if settings.hide_in_fullscreen {
                 behaviour.push(Row {
                     key: Key::RevealInFullscreen,
-                    title: "Reveal in full screen",
-                    subtitle: "Push the pointer up against the top of a full-screen app to show the island",
+                    title: "Revelar em tela cheia",
+                    subtitle: "Empurre o ponteiro contra o topo de um app em tela cheia para mostrar a ilha",
                     control: Control::Switch,
                 });
                 behaviour.push(Row {
                     key: Key::AlertsOverFullscreen,
-                    title: "Alerts over full-screen apps",
-                    subtitle: "Notifications, calls and timers show over a video or a game",
+                    title: "Alertas sobre apps em tela cheia",
+                    subtitle: "Notificações, chamadas e timers aparecem sobre um vídeo ou um jogo",
                     control: Control::Switch,
                 });
             }
             // Every clock row together: the format, then the island's clock and its day (prefs.js's order).
             let mut clock = vec![Row {
                 key: Key::ClockFormat,
-                title: "Time format",
-                subtitle: "12- or 24-hour, wherever Isle shows the time",
-                control: Control::Choice(&["As Windows", "24-hour", "12-hour"]),
+                title: "Formato da hora",
+                subtitle: "12 ou 24 horas, onde o Isle mostrar a hora",
+                control: Control::Choice(&["Como o Windows", "24-hour", "12-hour"]),
             }];
             clock.push(Row {
                 key: Key::ClockSeconds,
-                title: "Seconds",
-                subtitle: "Whether the clock shows seconds",
+                title: "Segundos",
+                subtitle: "Se o relógio mostra segundos",
                 control: Control::Choice(&SECONDS),
             });
             // As Windows, its own format says whether AM or PM shows.
             if settings.clock_format == ClockFormat::Twelve {
                 clock.push(Row {
                     key: Key::ShowAmPm,
-                    title: "Show AM/PM",
-                    subtitle: "Beside a 12-hour clock",
+                    title: "Mostrar AM/PM",
+                    subtitle: "Ao lado de um relógio de 12 horas",
                     control: Control::Switch,
                 });
             }
             clock.push(Row {
                 key: Key::IslandClock,
-                title: "Clock in the island",
-                subtitle: "Off: a plain dark island; the open island still shows the time",
+                title: "Relógio na ilha",
+                subtitle: "Desligado: uma ilha escura lisa; a ilha aberta ainda mostra a hora",
                 control: Control::Switch,
             });
             if settings.island_clock {
                 clock.push(Row {
                     key: Key::ShowDate,
-                    title: "Show the date",
-                    subtitle: "The day beside the time on the closed island, as \u{201c}Thu 26\u{201d}",
+                    title: "Mostrar a data",
+                    subtitle: "O dia ao lado da hora na ilha fechada, como \u{201c}Qui 26\u{201d}",
                     control: Control::Switch,
                 });
             }
             clock.push(Row {
                 key: Key::SongTitle,
-                title: "Song title in the closed island",
-                subtitle: "While music plays, the song\u{2019}s title and artist take the clock\u{2019}s place",
+                title: "Título da música na ilha fechada",
+                subtitle: "Enquanto toca música, o título e o artista tomam o lugar do relógio",
                 control: Control::Switch,
             });
             vec![
                 Group {
-                    title: "Look",
+                    title: "Aparência",
                     rows: look,
                 },
                 Group {
-                    title: "Clock",
+                    title: "Relógio",
                     rows: clock,
                 },
                 Group {
-                    title: "Behaviour",
+                    title: "Comportamento",
                     rows: behaviour,
                 },
                 Group {
-                    title: "Privacy and start",
+                    title: "Privacidade e início",
                     rows: vec![
                         Row {
                             key: Key::PrivacyIndicators,
-                            title: "Privacy indicators",
-                            subtitle: "Dots when the camera or microphone is in use",
+                            title: "Indicadores de privacidade",
+                            subtitle: "Pontos quando a câmera ou o microfone está em uso",
                             control: Control::Switch,
                         },
                         Row {
                             key: Key::HideFromCapture,
-                            title: "Hide Isle from screen captures",
-                            subtitle: "Left out of screenshots, recordings and shared screens",
+                            title: "Ocultar o Isle das capturas de tela",
+                            subtitle: "Fica de fora de capturas, gravações e telas compartilhadas",
                             control: Control::Switch,
                         },
                         Row {
                             key: Key::StartWithWindows,
-                            title: "Start with Windows",
-                            subtitle: "Isle waits in the notification area, bottom right",
+                            title: "Iniciar com o Windows",
+                            subtitle: "O Isle espera na área de notificação, no canto inferior direito",
                             control: Control::Switch,
                         },
                     ],
@@ -1171,29 +1171,29 @@ fn listed(section: Section, settings: &Settings) -> Vec<Group> {
             // GNOME's Alerts → Calendar and Timer, and Pages → World Clocks; the minutes only while alerts are on.
             let mut alerts = vec![Row {
                 key: Key::EventAlerts,
-                title: "Calendar events",
-                subtitle: "Before each event with a time, with Join for a Meet, Zoom or Teams link",
+                title: "Eventos do calendário",
+                subtitle: "Antes de cada evento com hora, com Entrar para um link do Meet, Zoom ou Teams",
                 control: Control::Switch,
             }];
             if settings.event_alerts {
                 alerts.push(Row {
                     key: Key::EventAlertMinutes,
-                    title: "Minutes before an event",
-                    subtitle: "When its alert shows, and again as it starts",
+                    title: "Minutos antes de um evento",
+                    subtitle: "Quando o alerta dele aparece, e de novo quando começa",
                     control: Control::Choice(&EVENT_ALERT_NAMES),
                 });
             }
             vec![
                 Group {
-                    title: "Alerts",
+                    title: "Alertas",
                     rows: alerts,
                 },
                 Group {
-                    title: "World Clocks",
+                    title: "Relógios do mundo",
                     rows: vec![Row {
                         key: Key::WorldClocks,
-                        title: "Show world clocks",
-                        subtitle: "Windows\u{2019} additional clocks, under the day\u{2019}s events; click them for more",
+                        title: "Mostrar relógios do mundo",
+                        subtitle: "Relógios extras do Windows, sob os eventos do dia; clique para mais",
                         control: Control::Switch,
                     }],
                 },
@@ -1203,7 +1203,7 @@ fn listed(section: Section, settings: &Settings) -> Vec<Group> {
         // clipboard's groups come after the shortcuts: `groups`).
         Section::Pages => vec![
             Group {
-                title: "Tabs",
+                title: "Abas",
                 rows: tab_rows(settings, page_rows()),
             },
             // A switch per page that can have a card, greyed while its tab is off (`enabled`; prefs.js's
@@ -1212,8 +1212,8 @@ fn listed(section: Section, settings: &Settings) -> Vec<Group> {
                 title: "Home",
                 rows: std::iter::once(Row {
                     key: Key::HomeCardsNote,
-                    title: "What Home shows",
-                    subtitle: "Pick fewer for a cleaner island",
+                    title: "O que a Home mostra",
+                    subtitle: "Escolha menos para uma ilha mais limpa",
                     control: Control::Note,
                 })
                 // Each titled as its Tabs row (its icon too: `win/settings_window.rs`), in Isle's own order.
@@ -1230,13 +1230,13 @@ fn listed(section: Section, settings: &Settings) -> Vec<Group> {
                 .collect(),
             },
             Group {
-                title: "Shortcuts",
+                title: "Atalhos",
                 rows: SHORTCUT_PAGES
                     .iter()
                     .map(|(name, title)| Row {
                         key: Key::PageShortcut(name),
                         title,
-                        subtitle: "Opens the island on this page; pressed again, closes it",
+                        subtitle: "Abre a ilha nesta página; pressionado de novo, fecha",
                         control: Control::Recorder,
                     })
                     .collect(),
@@ -1245,9 +1245,9 @@ fn listed(section: Section, settings: &Settings) -> Vec<Group> {
                 title: "Apps",
                 rows: vec![Row {
                     key: Key::ClearAppUsage,
-                    title: "Clear app usage",
-                    subtitle: "Forget every day recorded so far",
-                    control: Control::Button("Clear\u{2026}"),
+                    title: "Limpar uso dos apps",
+                    subtitle: "Esquece todos os dias registrados até agora",
+                    control: Control::Button("Limpar\u{2026}"),
                 }],
             },
             // The Timer's group (`_addTimer`): what a focus session does besides counting.
@@ -1255,9 +1255,9 @@ fn listed(section: Section, settings: &Settings) -> Vec<Group> {
                 title: "Timer",
                 rows: vec![Row {
                     key: Key::FocusDnd,
-                    title: "Do not disturb while focusing",
+                    title: "Não incomodar durante o foco",
                     // Windows lets an app switch its Do Not Disturb only with a token from Microsoft (see focus.rs).
-                    subtitle: "Isle\u{2019}s own alerts wait during focus sessions; apps can\u{2019}t turn on Windows\u{2019} own",
+                    subtitle: "Os alertas do Isle esperam durante o foco; apps não ligam o do Windows",
                     control: Control::Switch,
                 }],
             },
@@ -1286,16 +1286,16 @@ fn listed(section: Section, settings: &Settings) -> Vec<Group> {
                 .collect();
             let mut calls = vec![Row {
                 key: Key::CallActivity,
-                title: "Calls in the island",
-                subtitle: "The call\u{2019}s length, mute and a way back to it",
+                title: "Chamadas na ilha",
+                subtitle: "A duração da chamada, silenciar e um caminho de volta a ela",
                 control: Control::Switch,
             }];
             // Only with calls in the island, as GNOME's row is only sensitive then.
             if settings.call_activity {
                 calls.push(Row {
                     key: Key::CallPreview,
-                    title: "Live preview",
-                    subtitle: "See yourself and whoever you call, live in the open island",
+                    title: "Prévia ao vivo",
+                    subtitle: "Veja você e quem você chama, ao vivo na ilha aberta",
                     control: Control::Switch,
                 });
             }
@@ -1303,49 +1303,49 @@ fn listed(section: Section, settings: &Settings) -> Vec<Group> {
             // while they are looked up at all.
             let mut music = vec![Row {
                 key: Key::TrackPeek,
-                title: "Show the new song",
-                subtitle: "Briefly show the new song when the track changes",
+                title: "Mostrar a nova música",
+                subtitle: "Mostra brevemente a nova música quando a faixa muda",
                 control: Control::Switch,
             }];
             music.push(Row {
                 key: Key::Lyrics,
-                title: "Lyrics",
-                subtitle: "Look up the playing song\u{2019}s lyrics on LRCLIB",
+                title: "Letras",
+                subtitle: "Busca a letra da música que toca no LRCLIB",
                 control: Control::Switch,
             });
             if settings.lyrics_online {
                 music.push(Row {
                     key: Key::LyricsNetease,
-                    title: "Lyrics from NetEase too",
-                    subtitle: "When LRCLIB has none; sends the song\u{2019}s title and artist to music.163.com",
+                    title: "Letras também da NetEase",
+                    subtitle: "Quando o LRCLIB não tem; envia título e artista a music.163.com",
                     control: Control::Switch,
                 });
             }
             music.push(Row {
                 key: Key::SeekbarWave,
-                title: "Seekbar moves with the music",
-                subtitle: "The played part swells with the song, while the player is open",
+                title: "A barra de progresso se move com a música",
+                subtitle: "A parte tocada pulsa com a música, enquanto o player está aberto",
                 control: Control::Switch,
             });
             let mut notifications = vec![Row {
                 key: Key::WindowsBanners,
                 // GNOME's `gnome-banners`, in its own words.
-                title: "Leave notifications to Windows\u{2019} own banners",
-                subtitle: "No alerts in the island; its Notifications page still lists them",
+                title: "Deixar as notificações para os avisos do próprio Windows",
+                subtitle: "Sem alertas na ilha; a página Notificações ainda as lista",
                 control: Control::Switch,
             }];
             notifications.push(Row {
                 key: Key::TallNotifications,
-                title: "Taller page",
-                subtitle: "Show up to three more notifications within the top half of the display",
+                title: "Página mais alta",
+                subtitle: "Mostra até três notificações a mais na metade de cima da tela",
                 control: Control::Switch,
             });
             if settings.tall_notifications {
                 // GNOME's prefs.js, in its own words.
                 notifications.push(Row {
                     key: Key::TallNotificationsFit,
-                    title: "Only as tall as needed",
-                    subtitle: "Grows only with the notifications there; off, always at its tallest",
+                    title: "Só tão alta quanto o necessário",
+                    subtitle: "Cresce só com as notificações que existem; desligado, sempre na altura máxima",
                     control: Control::Switch,
                 });
             }
@@ -1356,81 +1356,81 @@ fn listed(section: Section, settings: &Settings) -> Vec<Group> {
                     0,
                     Row {
                         key: Key::NotificationsDirect,
-                        title: "Show notifications from your apps",
-                        subtitle: "Read from Windows\u{2019} own notification list on this PC; nothing leaves it",
+                        title: "Mostrar notificações dos seus apps",
+                        subtitle: "Lidas da lista de notificações do próprio Windows neste PC; nada sai dele",
                         control: Control::Switch,
                     },
                 );
             }
             let mut groups = vec![
                 Group {
-                    title: "Notifications",
+                    title: "Notificações",
                     rows: notifications,
                 },
                 Group {
-                    title: "Music",
+                    title: "Música",
                     rows: music,
                 },
                 // GNOME's Alerts → System, as far as Windows has them.
                 Group {
-                    title: "System",
+                    title: "Sistema",
                     rows: vec![
                         Row {
                             key: Key::ReplaceOsd,
-                            title: "Volume and brightness",
+                            title: "Volume e brilho",
                             // Windows has no way for an app to hide its own volume and brightness flyout.
-                            subtitle: "Shown in the island as well: Windows\u{2019} own can\u{2019}t be hidden by apps",
+                            subtitle: "Mostrados também na ilha: os do Windows não podem ser ocultados por apps",
                             control: Control::Switch,
                         },
                         Row {
                             key: Key::AlertNetwork,
-                            title: "Network",
-                            subtitle: "When the connection drops",
+                            title: "Rede",
+                            subtitle: "Quando a conexão cai",
                             control: Control::Switch,
                         },
                         Row {
                             key: Key::AlertCapsLock,
                             title: "Caps Lock",
-                            subtitle: "When it turns on or off",
+                            subtitle: "Quando liga ou desliga",
                             control: Control::Switch,
                         },
                         Row {
                             key: Key::AlertPower,
-                            title: "Charging and battery",
-                            subtitle: "Plugged in, unplugged, full and low",
+                            title: "Carregamento e bateria",
+                            subtitle: "Ligado na tomada, desligado, cheia e baixa",
                             control: Control::Switch,
                         },
                         Row {
                             key: Key::AlertBluetooth,
                             title: "Bluetooth",
-                            subtitle: "Devices connecting, with their battery",
+                            subtitle: "Dispositivos conectando, com a bateria deles",
                             control: Control::Switch,
                         },
                         Row {
                             key: Key::AlertBluetoothBattery,
-                            title: "Bluetooth battery",
-                            subtitle: "A device\u{2019}s battery low, at 20, 10 and 5%",
+                            title: "Bateria do Bluetooth",
+                            subtitle: "Bateria de um dispositivo baixa, em 20, 10 e 5%",
                             control: Control::Switch,
                         },
                     ],
                 },
                 Group {
-                    title: "Calls",
+                    title: "Chamadas",
                     rows: calls,
                 },
                 Group {
-                    title: "Calendar and Timer",
+                    title: "Calendário e Timer",
                     rows: vec![Row {
                         key: Key::Chimes,
-                        title: "Sounds",
-                        subtitle: "Chime when a focus session or break ends, and for reminders",
+                        title: "Sons",
+                        subtitle: "Toque quando uma sessão de foco ou pausa termina, e nos lembretes",
                         control: Control::Switch,
                     }],
                 },
             ];
             if !agents.is_empty() {
                 groups.push(Group {
-                    title: "AI Agents",
+                    title: "Agentes de IA",
                     rows: agents,
                 });
             }
@@ -1448,61 +1448,61 @@ fn page_rows() -> Vec<Row> {
         Row {
             key: Key::PageTab("home"),
             title: "Home",
-            subtitle: "The cards you pick under Home below; the island opens on it",
+            subtitle: "Os cartões que você escolhe em Home abaixo; a ilha abre nela",
             control: Control::Ordered,
         },
         Row {
             key: Key::PageTab("music"),
-            title: "Music",
-            subtitle: "The song playing, its lyrics and its controls",
+            title: "Música",
+            subtitle: "A música tocando, a letra e os controles",
             control: Control::Ordered,
         },
         Row {
             key: Key::PageTab("notifications"),
-            title: "Notifications",
-            subtitle: "What apps have said, newest first",
+            title: "Notificações",
+            subtitle: "O que os apps disseram, os mais novos primeiro",
             control: Control::Ordered,
         },
         Row {
             key: Key::PageTab("focus"),
             title: "Timer",
-            subtitle: "Focus sessions and breaks",
+            subtitle: "Sessões de foco e pausas",
             control: Control::Ordered,
         },
         Row {
             key: Key::PageTab("reminders"),
-            title: "Reminders",
-            subtitle: "A list of things to do",
+            title: "Lembretes",
+            subtitle: "Uma lista de coisas a fazer",
             control: Control::Ordered,
         },
         Row {
             key: Key::PageTab("shelf"),
-            title: "Shelf",
-            subtitle: "Clipboard history, the files tray and sharing with a phone",
+            title: "Prateleira",
+            subtitle: "Histórico, bandeja de arquivos e compartilhamento com o celular",
             control: Control::Ordered,
         },
         Row {
             key: Key::PageTab("calendar"),
-            title: "Calendar",
-            subtitle: "The month, the day\u{2019}s events and world clocks",
+            title: "Calendário",
+            subtitle: "O mês, os eventos do dia e os relógios do mundo",
             control: Control::Ordered,
         },
         Row {
             key: Key::AppUsage,
             title: "Apps",
-            subtitle: "Time spent in each app, kept on this computer for 30 days",
+            subtitle: "Tempo gasto em cada app, guardado neste computador por 30 dias",
             control: Control::Ordered,
         },
         Row {
             key: Key::DevicesPage,
-            title: "Devices",
-            subtitle: "Bluetooth devices and their battery, while one is connected",
+            title: "Dispositivos",
+            subtitle: "Dispositivos Bluetooth e a bateria, enquanto um está conectado",
             control: Control::Ordered,
         },
         Row {
             key: Key::UsageEnabled,
-            title: "AI Usage",
-            subtitle: "Your AI plans\u{2019} limits, and warnings as one nears its end",
+            title: "Uso de IA",
+            subtitle: "Limites dos seus planos de IA e avisos perto do fim",
             control: Control::Ordered,
         },
     ]
@@ -1522,9 +1522,9 @@ fn tab_rows(settings: &Settings, rows: Vec<Row>) -> Vec<Row> {
     if !settings.page_order.is_empty() {
         ordered.push(Row {
             key: Key::ResetPageOrder,
-            title: "Reset order",
-            subtitle: "Put the tabs back in Isle\u{2019}s own order",
-            control: Control::Button("Reset"),
+            title: "Redefinir a ordem",
+            subtitle: "Volta as abas à ordem original do Isle",
+            control: Control::Button("Redefinir"),
         });
     }
     ordered
@@ -1603,17 +1603,17 @@ fn usage_groups(settings: &Settings, found: &[&str]) -> Vec<Group> {
     let listed = usage_listed(settings, found);
     let mut show = vec![Row {
         key: Key::UsageEnabled,
-        title: "Show AI usage",
+        title: "Mostrar o uso de IA",
         subtitle: if listed.is_empty() {
-            "Sign in to Claude Code, Codex or Antigravity to see your plan"
+            "Entre no Claude Code, no Codex ou no Antigravity para ver o seu plano"
         } else {
-            "The Usage page and its warnings"
+            "A página Uso e os avisos dela"
         },
         control: Control::Switch,
     }];
     if !settings.usage_enabled || listed.is_empty() {
         return vec![Group {
-            title: "Show",
+            title: "Mostrar",
             rows: show,
         }];
     }
@@ -1624,22 +1624,22 @@ fn usage_groups(settings: &Settings, found: &[&str]) -> Vec<Group> {
         subtitle: if found.contains(&plan.id()) {
             plan.subtitle()
         } else {
-            "Not installed now: install Antigravity (agy) and its limits show again"
+            "Não instalado agora: instale o Antigravity (agy) e os limites dele voltam a aparecer"
         },
         control: Control::Switch,
     }));
     let mut groups = vec![
         Group {
-            title: "Show",
+            title: "Mostrar",
             rows: show,
         },
         Group {
-            title: "Layout",
+            title: "Disposição",
             rows: vec![Row {
                 key: Key::UsageLayout,
-                title: "Several plans",
-                subtitle: "How the Usage page shows more than one plan",
-                control: Control::Choice(&["One at a time", "All, in rows", "All, side by side"]),
+                title: "Vários planos",
+                subtitle: "Como a página Uso mostra mais de um plano",
+                control: Control::Choice(&["Um por vez", "Todos, em linhas", "Todos, lado a lado"]),
             }],
         },
     ];
@@ -1653,28 +1653,28 @@ fn usage_groups(settings: &Settings, found: &[&str]) -> Vec<Group> {
             .map(|plan| Row {
                 key: Key::UsageOrder(plan),
                 title: plan.title(),
-                subtitle: "Its place on the Usage page",
+                subtitle: "O lugar dele na página Uso",
                 control: Control::Choice(&PLACES[..plans.len()]),
             })
             .collect();
         groups.push(Group {
-            title: "Order",
+            title: "Ordem",
             rows,
         });
     }
     groups.push(Group {
-        title: "Warnings",
+        title: "Avisos",
         rows: vec![
             Row {
                 key: Key::UsageWarn,
-                title: "Warn at",
-                subtitle: "An alert once a plan has used this much of its limit",
+                title: "Avisar em",
+                subtitle: "Um alerta quando um plano usou tanto do limite",
                 control: Control::Choice(&PERCENTS[..50]),
             },
             Row {
                 key: Key::UsageCritical,
-                title: "Warn again at",
-                subtitle: "A second alert, nearer the limit",
+                title: "Avisar de novo em",
+                subtitle: "Um segundo alerta, mais perto do limite",
                 control: Control::Choice(&PERCENTS),
             },
         ],
@@ -2005,12 +2005,12 @@ pub fn set(settings: &Settings, key: Key, value: Value) -> Settings {
             }
         }
         (Key::BotColor, Value::Chosen(i)) => {
-            // "Your own colour" keeps the one already set: it is asked for (`asks_colour`).
+            // "Sua própria cor" keeps the one already set: it is asked for (`asks_colour`).
             if let Some(id) = color_ids().nth(i) {
                 next.bot_color = id.into();
             }
         }
-        // "Your own colour" keeps the colour already set: it is asked for (`asks_colour`).
+        // "Sua própria cor" keeps the colour already set: it is asked for (`asks_colour`).
         (Key::BotGlow, Value::Chosen(i)) if i < 2 => next.bot_glow = ["match", "classic"][i].into(),
         (Key::PageTab(name), Value::On(on)) => {
             next.hidden_pages.retain(|page| page != name);
@@ -2031,7 +2031,7 @@ mod tests {
     fn a_pick_from_a_menu_is_what_the_menu_showed() {
         let settings = Settings::default();
         // The AIs as the menu listed them, whatever is installed now.
-        let names: &'static [&'static str] = &["Automatic", "Claude Code", "Antigravity"];
+        let names: &'static [&'static str] = &["Automático", "Claude Code", "Antigravity"];
         let next = choose(&settings, Key::VoiceProvider, names, 2);
         assert_eq!(next.voice_provider, "agy");
         assert_eq!(
@@ -2065,7 +2065,7 @@ mod tests {
         let titles = |settings: &Settings| {
             groups(Section::Alerts, settings)
                 .iter()
-                .filter(|g| g.title == "Notifications")
+                .filter(|g| g.title == "Notificações")
                 .flat_map(|g| g.rows.iter().map(|r| (r.title, r.key)))
                 .collect::<Vec<_>>()
         };
@@ -2073,11 +2073,11 @@ mod tests {
             titles(&settings),
             [
                 (
-                    "Leave notifications to Windows\u{2019} own banners",
+                    "Deixar as notificações para os avisos do próprio Windows",
                     Key::WindowsBanners
                 ),
-                ("Taller page", Key::TallNotifications),
-                ("Only as tall as needed", Key::TallNotificationsFit),
+                ("Página mais alta", Key::TallNotifications),
+                ("Só tão alta quanto o necessário", Key::TallNotificationsFit),
             ]
         );
         let off = set(&settings, Key::TallNotifications, Value::On(false));
@@ -2085,16 +2085,16 @@ mod tests {
             titles(&off),
             [
                 (
-                    "Leave notifications to Windows\u{2019} own banners",
+                    "Deixar as notificações para os avisos do próprio Windows",
                     Key::WindowsBanners
                 ),
-                ("Taller page", Key::TallNotifications),
+                ("Página mais alta", Key::TallNotifications),
             ]
         );
         // The Look group as 1.8.3 had it (the island, the glass, the shape), then what came since: the capture
         // button. No Size.
         let island = groups(Section::Island, &settings);
-        let look = island.iter().find(|g| g.title == "Look").unwrap();
+        let look = island.iter().find(|g| g.title == "Aparência").unwrap();
         let keys: Vec<_> = look.rows.iter().map(|r| r.key).collect();
         assert_eq!(
             keys,
@@ -2104,15 +2104,15 @@ mod tests {
         assert_eq!(
             (row.title, row.subtitle),
             (
-                "Icon-only tabs",
-                "Tabs show their icons only, for a clean, simple island"
+                "Abas só com ícones",
+                "As abas mostram só os ícones, para uma ilha limpa e simples"
             )
         );
         assert_eq!(value(Key::IconOnlyTabs, &settings, false), Value::On(false));
         assert!(set(&settings, Key::IconOnlyTabs, Value::On(true)).icon_only_tabs);
         let at = |key| keys.iter().position(|k| *k == key).unwrap();
         let row = &look.rows[at(Key::CaptureButton)];
-        assert_eq!(row.title, "Capture button");
+        assert_eq!(row.title, "Botão de captura");
         assert_eq!(
             value(Key::CaptureButton, &settings, false),
             Value::On(false)
@@ -2126,7 +2126,7 @@ mod tests {
         let island = groups(Section::Island, &pill);
         let keys: Vec<_> = island
             .iter()
-            .find(|g| g.title == "Look")
+            .find(|g| g.title == "Aparência")
             .unwrap()
             .rows
             .iter()
@@ -2135,14 +2135,14 @@ mod tests {
         let at = |key| keys.iter().position(|(k, _)| *k == key);
         assert_eq!(
             keys[at(Key::SplitPills).unwrap()],
-            (Key::SplitPills, "Split pills")
+            (Key::SplitPills, "Pílulas divididas")
         );
         assert_eq!(at(Key::SplitPills), at(Key::Shape).map(|i| i + 1));
         let island = groups(Section::Island, &settings);
         assert!(
             !island
                 .iter()
-                .find(|g| g.title == "Look")
+                .find(|g| g.title == "Aparência")
                 .unwrap()
                 .rows
                 .iter()
@@ -2163,7 +2163,7 @@ mod tests {
         assert_eq!(ids(&[], "auto"), ["auto"]);
         assert_eq!(
             provider_names(&offered_providers(&[], "auto"), None),
-            ["None installed"]
+            ["Nenhum instalado"]
         );
         // Those installed, in Settings' own order whatever order they were found in; Automatic names its AI.
         assert_eq!(ids(&["agy", "claude"], "auto"), ["auto", "claude", "agy"]);
@@ -2172,11 +2172,11 @@ mod tests {
                 &offered_providers(&["agy", "claude"], "auto"),
                 Some("claude")
             ),
-            ["Automatic (Claude Code)", "Claude Code", "Antigravity"]
+            ["Automático (Claude Code)", "Claude Code", "Antigravity"]
         );
         assert_eq!(
             provider_names(&offered_providers(&["agy"], "auto"), Some("agy")),
-            ["Automatic (Antigravity)", "Antigravity"]
+            ["Automático (Antigravity)", "Antigravity"]
         );
         // One picked and since removed is still shown, so the row says what is set.
         assert_eq!(ids(&["claude"], "codex"), ["auto", "claude", "codex"]);
@@ -2273,15 +2273,15 @@ mod tests {
         let pages = groups(Section::Pages, &settings);
         let titles: Vec<_> = pages.iter().map(|group| group.title).collect();
         // Right after Tabs; no flat "Home cards" any more.
-        assert_eq!(titles[..2], ["Tabs", "Home"]);
+        assert_eq!(titles[..2], ["Abas", "Home"]);
         assert!(!titles.contains(&"Home cards"));
         let home = &pages[1].rows;
         // Its words first, then a switch per page that can have a card, in the tabs' order: no Shelf, no Call.
         assert_eq!(
             (home[0].title, home[0].subtitle, &home[0].control),
             (
-                "What Home shows",
-                "Pick fewer for a cleaner island",
+                "O que a Home mostra",
+                "Escolha menos para uma ilha mais limpa",
                 &Control::Note
             )
         );
@@ -2335,7 +2335,7 @@ mod tests {
             .unwrap();
         assert_eq!(
             home_tab.subtitle,
-            "The cards you pick under Home below; the island opens on it"
+            "Os cartões que você escolhe em Home abaixo; a ilha abre nela"
         );
     }
 
@@ -2347,12 +2347,12 @@ mod tests {
         };
         let rows = groups(Section::Pages, &settings)
             .into_iter()
-            .find(|group| group.title == "Never keep copies from")
+            .find(|group| group.title == "Nunca guardar cópias de")
             .unwrap()
             .rows;
         assert_eq!(
             rows.iter().map(|row| row.title).collect::<Vec<_>>(),
-            ["A.exe", "B.exe", "Add an app"]
+            ["A.exe", "B.exe", "Adicionar um app"]
         );
         let next = set(&settings, Key::IgnoredApp(0), Value::On(true));
         assert_eq!(next.clipboard_ignored_apps, ["B.exe"]);
@@ -2379,15 +2379,15 @@ mod tests {
                 .unwrap()
         };
         let update = row(Section::About, Key::Update);
-        assert_eq!(update.title, "Isle 9.9.9 is out");
-        assert_eq!(update.control, Control::Button("Update"));
+        assert_eq!(update.title, "O Isle 9.9.9 saiu");
+        assert_eq!(update.control, Control::Button("Atualizar"));
         assert_eq!(
             row(Section::About, Key::BugReport).control,
-            Control::Button("Copy")
+            Control::Button("Copiar")
         );
         assert_eq!(
             row(Section::Assistant, Key::ClearChat).control,
-            Control::Button("Clear\u{2026}")
+            Control::Button("Limpar\u{2026}")
         );
         assert!(!note(|notes| notes.chat = true));
         assert!(note(|notes| {
@@ -2403,7 +2403,7 @@ mod tests {
         );
         assert_eq!(
             row(Section::About, Key::BugReport).control,
-            Control::Button("Open GitHub")
+            Control::Button("Abrir o GitHub")
         );
         // The AIs found here have their rows, whatever the settings say; why a hook couldn't go in, in its own.
         let refused =
@@ -2510,12 +2510,12 @@ mod tests {
             control(&start, Key::BotColor),
             Some(Control::Picker(&COLOR_NAMES, Tiles::BotColor))
         );
-        assert_eq!(COLOR_NAMES.last(), Some(&"Your own colour"));
+        assert_eq!(COLOR_NAMES.last(), Some(&"Sua própria cor"));
         assert_eq!(
             control(&start, Key::BotGlow),
             Some(Control::Choice(&GLOW_NAMES))
         );
-        assert_eq!(GLOW_NAMES.last(), Some(&"Your own colour"));
+        assert_eq!(GLOW_NAMES.last(), Some(&"Sua própria cor"));
 
         // Each of Natural and Isle's eleven, saved to settings.json and read back, is the one shown chosen.
         let dir =
@@ -2547,7 +2547,7 @@ mod tests {
         assert_eq!(own_colour(&read, Key::BotGlow), [0xff, 0x00, 0x80]);
         let palette = crate::bot::palette_for(&read.bot_color, &read.bot_glow, &read.bot_shape);
         assert_eq!(palette.body.base, crate::bot::hex("#12abef").unwrap());
-        // Choosing "Your own colour" sets nothing by itself: the colour already there stays.
+        // Choosing "Sua própria cor" sets nothing by itself: the colour already there stays.
         assert_eq!(set(&read, Key::BotColor, Value::Chosen(12)), read);
         assert_eq!(set(&read, Key::BotGlow, Value::Chosen(2)), read);
         // The glow's two others, as GNOME stores them.
@@ -2651,9 +2651,9 @@ mod tests {
         let set = |level| set(&Settings::default(), Key::TopBar, Value::Level(level));
         assert_eq!(set(37).top_bar_opacity, 35);
         assert_eq!(set(100).top_bar_opacity, 100);
-        assert_eq!(top_bar_words(0), "See-through glass");
-        assert_eq!(top_bar_words(35), "35% black");
-        assert_eq!(top_bar_words(100), "The island blends into the bar");
+        assert_eq!(top_bar_words(0), "Vidro transparente");
+        assert_eq!(top_bar_words(35), "35% preto");
+        assert_eq!(top_bar_words(100), "A ilha se mistura com a barra");
     }
 
     #[test]
@@ -2759,11 +2759,11 @@ mod tests {
             usage_agy: true,
             ..Settings::default()
         };
-        let gone = "Not installed now: install Antigravity (agy) and its limits show again";
+        let gone = "Não instalado agora: instale o Antigravity (agy) e os limites dele voltam a aparecer";
         assert_eq!(
             plan_rows(&on, &["claude"]),
             [
-                (Key::UsagePlan(Plan::Claude), "Signed in with Claude Code"),
+                (Key::UsagePlan(Plan::Claude), "Conectado com o Claude Code"),
                 (Key::UsagePlan(Plan::Agy), gone),
             ]
         );
@@ -2806,20 +2806,26 @@ mod tests {
             clock_format: ClockFormat::Twelve,
             ..Settings::default()
         };
+        let mut too_long: Vec<String> = Vec::new();
         for settings in [Settings::default(), shown] {
             for section in SECTIONS {
                 for group in groups(section, &settings) {
                     for row in &group.rows {
                         let length = row.subtitle.chars().count();
-                        assert!(
-                            length <= most(&row.control),
-                            "{}: {length} letters, \"{}\"",
-                            row.title,
-                            row.subtitle
-                        );
+                        if length > most(&row.control) {
+                            too_long.push(format!(
+                                "{}: {length}/{} letters, \"{}\"",
+                                row.title,
+                                most(&row.control),
+                                row.subtitle
+                            ));
+                        }
                     }
                 }
             }
         }
+        too_long.sort();
+        too_long.dedup();
+        assert!(too_long.is_empty(), "{}", too_long.join("\n"));
     }
 }

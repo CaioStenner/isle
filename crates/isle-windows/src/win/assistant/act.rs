@@ -98,8 +98,8 @@ impl App {
         if !open("ms-screenclip:") {
             self.post(Alert {
                 key: "capture",
-                title: "Could not open Snipping Tool".into(),
-                subtitle: "Check that Snipping Tool is installed".into(),
+                title: "Não foi possível abrir a Ferramenta de Captura".into(),
+                subtitle: "Verifique se a Ferramenta de Captura está instalada".into(),
                 ..Alert::default()
             });
         }
@@ -197,8 +197,8 @@ impl App {
                     self.post(Alert {
                         key: PROMPT_ALERT,
                         lead: Lead::Icon("isle-warning-symbolic"),
-                        title: "Windows asks for your permission".to_owned(),
-                        subtitle: "Click the blinking shield on the taskbar".to_owned(),
+                        title: "O Windows pede a sua permissão".to_owned(),
+                        subtitle: "Clique no escudo piscando na barra de tarefas".to_owned(),
                         tone: Some(crate::look::ORANGE),
                         millis: PROMPT_ALERT_MS,
                         ..Default::default()

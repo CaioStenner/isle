@@ -33,6 +33,7 @@ mod lyrics;
 mod media;
 mod notifications;
 mod osd;
+mod pad_tray;
 mod pages;
 mod paint;
 mod paths;
@@ -210,6 +211,8 @@ struct App {
     graphics: Graphics,
     island: Island,
     tray: Tray,
+    /// The gamepad beside it, while a controller is connected.
+    pad_tray: pad_tray::PadTray,
     fullscreen: fullscreen::Fullscreen,
     media: media::Media,
     timer: Timer,
@@ -502,6 +505,7 @@ unsafe fn start() -> windows::core::Result<App> {
         graphics,
         island,
         tray,
+        pad_tray: pad_tray::PadTray::new(hwnd),
         fullscreen,
         media,
         timer,
@@ -1675,6 +1679,7 @@ impl App {
             WM_DISPLAYCHANGE | WM_DPICHANGED => {
                 self.replace();
                 self.tray.refresh();
+                self.pad_tray.refresh();
                 // A game changing the display's mode, or a display gone: full screen and the top asked again.
                 self.follow_fullscreen();
                 self.follow_top();
@@ -1686,6 +1691,7 @@ impl App {
                 // The taskbar turned light or dark, the main display's scale, the clock's format, transparency or
                 // animation effects, the accent colour, a contrast theme, or the work area.
                 self.tray.refresh();
+                self.pad_tray.refresh();
                 theme::menus_again();
                 let restyle = theme::follow_looks();
                 if theme::text_size_changed() {
@@ -1715,7 +1721,9 @@ impl App {
                 // Explorer started again: the icon back in its new taskbar (drawn for it), and the app bar
                 // registered again.
                 self.tray.refresh();
+                self.pad_tray.refresh();
                 self.tray.add();
+                self.pad_tray.add();
                 self.fullscreen.again();
                 self.space.again();
                 done

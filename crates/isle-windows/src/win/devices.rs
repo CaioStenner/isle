@@ -727,6 +727,7 @@ impl App {
         self.devices.watch_privacy(self.settings.privacy_indicators);
         if !wanted {
             self.island.devices.devices.clear();
+            self.pad_tray.show(&[]);
         }
         if was != self.island.devices.available() {
             self.island.changed(&self.graphics, &self.settings);
@@ -815,6 +816,7 @@ impl App {
             },
         }
         let devices = self.devices.bluetooth.devices().to_vec();
+        self.pad_tray.show(&devices);
         if devices == self.island.devices.devices {
             return;
         }

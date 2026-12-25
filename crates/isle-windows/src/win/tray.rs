@@ -215,7 +215,7 @@ impl Drop for Tray {
 }
 
 /// The main display's scale, where the notification area is (its icons are as big as that display's small icons).
-fn taskbar_scale() -> f64 {
+pub fn taskbar_scale() -> f64 {
     let primary = unsafe { MonitorFromPoint(POINT { x: 0, y: 0 }, MONITOR_DEFAULTTOPRIMARY) };
     let (mut dpi, mut unused) = (96u32, 96u32);
     let _ = unsafe { GetDpiForMonitor(primary, MDT_EFFECTIVE_DPI, &mut dpi, &mut unused) };

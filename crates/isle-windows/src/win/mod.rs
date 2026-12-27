@@ -14,6 +14,7 @@ mod calendar;
 mod call;
 mod capslock;
 mod chimes;
+mod avisos;
 mod connectivity;
 mod copies;
 mod decision;
@@ -228,6 +229,7 @@ struct App {
     /// The volume and brightness, the network, and Caps Lock as they change.
     osd: osd::Service,
     online: connectivity::Service,
+    notices: avisos::Service,
     caps_lock: capslock::CapsLock,
     /// The music heard for the seekbar's wave.
     wave: wave::Wave,
@@ -494,6 +496,7 @@ unsafe fn start() -> windows::core::Result<App> {
     let lyrics = lyrics::Service::start(hwnd);
     let osd = osd::Service::start(hwnd);
     let online = connectivity::Service::start(hwnd);
+    let notices = avisos::Service::start(hwnd, &dir);
     let call = call::Service::start(hwnd, settings.call_activity);
     let agents = agents::Agents::start(hwnd);
     let assistant = assistant::Service::start(hwnd, &dir);
@@ -520,6 +523,7 @@ unsafe fn start() -> windows::core::Result<App> {
         lyrics,
         osd,
         online,
+        notices,
         caps_lock: capslock::CapsLock::default(),
         wave: wave::Wave::new(hwnd),
         call,
@@ -1259,6 +1263,10 @@ impl App {
             }
             osd::MESSAGE => {
                 self.osd_message();
+                done
+            }
+            avisos::MESSAGE => {
+                self.notices_message();
                 done
             }
             connectivity::MESSAGE => {

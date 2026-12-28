@@ -1040,6 +1040,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "isle-bar"
+version = "1.8.6"
+dependencies = [
+ "windows",
+]
+
+[[package]]
 name = "isle-core"
 version = "1.8.6"
 dependencies = [

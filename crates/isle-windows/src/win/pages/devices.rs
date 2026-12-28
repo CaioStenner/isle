@@ -77,9 +77,9 @@ pub struct DevicesPage {
 }
 
 impl DevicesPage {
-    /// Whether its tab shows: once turned on, and only while a device is connected.
+    /// Whether its tab shows: once turned on, also with no device connected.
     pub fn available(&self) -> bool {
-        self.on && !self.devices.is_empty()
+        self.on
     }
 
     /// Whether its tab has the dot: never.
@@ -100,6 +100,13 @@ impl DevicesPage {
     pub fn draw(&self, cx: &Cx, area: Rect) {
         let count = self.devices.len();
         if count == 0 {
+            let glass = Glass::of(cx, self.tint);
+            if let Some(text) = cx.line("Nenhum dispositivo conectado", Style::DeviceName) {
+                let top = area.y + cx.px(PAGE_TOP);
+                let x = area.x + (area.w - text.width) / 2.0;
+                let y = top + (area.bottom() - top - text.height) / 2.0;
+                let _ = text.draw(cx.context, x, y, cx.white(glass.quiet(0.55, 0.7)));
+            }
             return;
         }
         let glass = Glass::of(cx, self.tint);
@@ -168,7 +175,7 @@ fn draw_card(cx: &Cx, device: &Device, rect: Rect, card: &Card, glass: &Glass) {
     let (tx, ty) = tile_rect.middle();
     cx.icon(device.icon, tx - icon / 2.0, ty - icon / 2.0, icon, 1.0);
 
-    // The battery at the right end (or "No battery info" in its place); the name gives way.
+    // The battery at the right end, if it says; the name gives way.
     let end = rect.right() - cx.px(card.right);
     let quiet = cx.white(glass.quiet(0.55, 0.7));
     let power_left = match percent {
@@ -177,18 +184,7 @@ fn draw_card(cx: &Cx, device: &Device, rect: Rect, card: &Card, glass: &Glass) {
             battery::draw(cx, Place::Card, f64::from(level), false, left, middle);
             left
         }
-        None => match cx.line("Sem info da bateria", card.status) {
-            Some(none) => {
-                let _ = none.draw(
-                    cx.context,
-                    end - none.width,
-                    middle - none.height / 2.0,
-                    quiet,
-                );
-                end - none.width
-            }
-            None => end,
-        },
+        None => end,
     };
 
     // Its name, and "Conectado" (or "Bateria baixa" in red) after a dot.

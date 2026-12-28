@@ -28,14 +28,16 @@ use windows::core::{GUID, HSTRING, IInspectable, Interface};
 
 use super::App;
 use super::alert::{Alert, Lead};
+use super::ds4;
 use super::gamesir::{self, Reading};
+use super::gamesir_pads;
 use super::island::now_ms;
 use super::pages::Kind;
 use super::pages::devices::Ask;
 use super::privacy::Privacy;
 use crate::devices::{
     Battery, Bluetooth, Device, Event, Power, Told, Tone, appearance_icon, class_icon, device_icon,
-    device_told, pad_battery, power_told,
+    device_told, name_pads, pad_battery, power_told,
 };
 use crate::look;
 
@@ -49,7 +51,8 @@ const PRIVACY: usize = 1;
 /// a battery changing, to a program without a focused window).
 pub const TIMERS: [usize; 3] = [20, 21, 22];
 const POLL_MS: u32 = 5_000;
-/// How often pads are asked for their battery over their own channel (it takes a moment, off the island's thread).
+/// How often pads are asked for their battery over their own channel, or listened to (it takes a moment, off the
+/// island's thread).
 const ASK_EVERY: std::time::Duration = std::time::Duration::from_secs(30);
 const RESTART_MS: u32 = 60_000;
 
@@ -77,6 +80,8 @@ pub struct Service {
     on: bool,
     /// What the pads said of their battery over their own channel (GameSir's), and when they were last asked.
     pads: Arc<Mutex<Pads>>,
+    /// The GameSir pads on their receivers.
+    gamesir: std::cell::RefCell<gamesir_pads::Pads>,
     bluetooth: Bluetooth,
     power: Power,
     notices: Vec<HPOWERNOTIFY>,
@@ -97,6 +102,8 @@ struct Endpoint {
 #[derive(Default)]
 struct Pads {
     readings: Vec<Reading>,
+    /// What the PS4 pads over Bluetooth last said, in percent, by container.
+    ps4: HashMap<String, u8>,
     asking: bool,
     asked: Option<std::time::Instant>,
 }
@@ -133,6 +140,7 @@ impl Service {
             watchers: Vec::new(),
             on: false,
             pads: Arc::default(),
+            gamesir: Default::default(),
             bluetooth: Bluetooth::default(),
             power,
             notices,
@@ -153,9 +161,22 @@ impl Service {
         let shared = self.pads.clone();
         std::thread::spawn(move || {
             let readings = gamesir::read();
-            if let Ok(mut pads) = shared.lock() {
-                let changed = pads.readings != readings;
+            if let Ok(mut pads) = shared.lock()
+                && pads.readings != readings
+            {
                 pads.readings = readings;
+                tell(window);
+            }
+            let heard = ds4::read();
+            if let Ok(mut pads) = shared.lock() {
+                let mut changed = false;
+                for (container, level) in heard {
+                    let container = braced(&container);
+                    let before = pads.ps4.get(&container).copied();
+                    let percent = ds4::percent(before, level);
+                    changed |= before != Some(percent);
+                    pads.ps4.insert(container, percent);
+                }
                 pads.asking = false;
                 pads.asked = Some(std::time::Instant::now());
                 if changed {
@@ -243,10 +264,15 @@ impl Service {
     }
 
     /// The connected devices as Windows says now (one per container), and whether it has said all it knew.
-    fn connected(&self) -> (Vec<Device>, bool) {
+    fn connected(&self, gamesir: &[bool]) -> (Vec<Device>, bool) {
         let Ok(seen) = self.seen.lock() else {
             return (Vec::new(), false);
         };
+        let (readings, ps4) = self
+            .pads
+            .lock()
+            .map(|pads| (pads.readings.clone(), pads.ps4.clone()))
+            .unwrap_or_default();
         let mut devices: Vec<Device> = Vec::new();
         let mut ids: Vec<&String> = seen.endpoints.keys().collect();
         ids.sort();
@@ -263,27 +289,22 @@ impl Service {
                 battery: endpoint
                     .container
                     .as_ref()
-                    .and_then(|container| seen.batteries.get(container).copied()),
+                    .and_then(|container| seen.batteries.get(container).or_else(|| ps4.get(container)))
+                    .copied(),
                 id: key,
                 name: endpoint.name.clone(),
                 icon: endpoint.icon,
             });
         }
-        // Game controllers, whatever they connect by (a cable, a 2.4 GHz dongle, Bluetooth): one Bluetooth
-        // already lists, by its name, is not shown twice.
-        let readings = self
-            .pads
-            .lock()
-            .map(|pads| pads.readings.clone())
-            .unwrap_or_default();
-        for pad in game_controllers(&readings) {
-            if !devices
-                .iter()
-                .any(|device| device.name.eq_ignore_ascii_case(&pad.name) || device.id == pad.id)
-            {
-                devices.push(pad);
-            }
-        }
+        // The game controllers on a cable or a 2.4 GHz dongle.
+        let gamesir: Vec<Device> = (1..)
+            .zip(gamesir)
+            .filter(|(_, on)| **on)
+            .map(|(number, _)| Device::gamesir(number))
+            .collect();
+        let others = game_controllers(&readings, gamesir.len());
+        devices.extend(others.into_iter().chain(gamesir));
+        name_pads(&mut devices);
         (devices, seen.complete.iter().all(|done| *done))
     }
 }
@@ -301,8 +322,9 @@ impl Drop for Service {
 
 /// The game controllers XInput has now (an Xbox-style pad, or one that works as one: a cable, a 2.4 GHz dongle,
 /// Bluetooth), with their battery where it has one to say. A pad plugged in or on a receiver never shows as a paired
-/// Bluetooth device, which is why Isle did not see them before. XInput gives no name: they are told by number.
-fn game_controllers(readings: &[Reading]) -> Vec<Device> {
+/// Bluetooth device, which is why Isle did not see them before. XInput gives no name: `name_pads` does.
+/// The GameSir pads, `gamesir` of those with no battery, are listed apart.
+fn game_controllers(readings: &[Reading], mut gamesir: usize) -> Vec<Device> {
     let mut pads = Vec::new();
     for slot in 0..XUSER_MAX_COUNT {
         let mut caps = XINPUT_CAPABILITIES::default();
@@ -322,6 +344,11 @@ fn game_controllers(readings: &[Reading]) -> Vec<Device> {
             battery,
         });
     }
+    pads.retain(|pad| {
+        let listed = gamesir > 0 && pad.battery.is_none();
+        gamesir -= usize::from(listed);
+        !listed
+    });
     // XInput shows a GameSir pad on its receiver as one on a cable, with nothing to read: its own channel's
     // answers go to the pads that have none, in order.
     let mut said = readings.iter();
@@ -329,14 +356,6 @@ fn game_controllers(readings: &[Reading]) -> Vec<Device> {
         if let Some(reading) = said.next() {
             pad.battery = reading.percent;
         }
-    }
-    let several = pads.len() > 1;
-    for (number, pad) in pads.iter_mut().enumerate() {
-        pad.name = if several {
-            format!("Controle {}", number + 1)
-        } else {
-            "Controle".into()
-        };
     }
     pads
 }
@@ -791,7 +810,8 @@ impl App {
             return;
         }
         let now = now_ms();
-        let (connected, complete) = self.devices.connected();
+        let gamesir = self.devices.gamesir.borrow_mut().look();
+        let (connected, complete) = self.devices.connected(&gamesir);
         let events = self.devices.bluetooth.update(now, &connected, complete);
         for event in &events {
             let wanted = match event {
@@ -815,7 +835,9 @@ impl App {
                 let _ = KillTimer(Some(self.island.hwnd), TIMERS[0]);
             },
         }
-        let devices = self.devices.bluetooth.devices().to_vec();
+        let mut devices = self.devices.bluetooth.devices().to_vec();
+        // The controllers last, by name: they are numbered.
+        devices.sort_by_key(|device| device.is_pad().then(|| device.name.clone()));
         self.pad_tray.show(&devices);
         if devices == self.island.devices.devices {
             return;

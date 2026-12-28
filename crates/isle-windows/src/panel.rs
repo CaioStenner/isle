@@ -346,7 +346,7 @@ const KEEP_NAMES: [&str; 3] = [
     "30 minutos sem uma palavra",
 ];
 /// The bot's shapes as Settings names them (bot.js's and botMascots.js's labels, in their order).
-const SHAPE_NAMES: [&str; 25] = [
+const SHAPE_NAMES: [&str; 26] = [
     "Círculo",
     "Seixo",
     "Squircle",
@@ -372,6 +372,7 @@ const SHAPE_NAMES: [&str; 25] = [
     "Pincel",
     "Broto",
     "Regador",
+    "Pedrisco",
 ];
 /// Natural, then Isle's colours (bot.js's COLORS), then one of the user's own (prefs.js's `customColor`).
 const COLOR_NAMES: [&str; 13] = [
@@ -1496,7 +1497,7 @@ fn page_rows() -> Vec<Row> {
         Row {
             key: Key::DevicesPage,
             title: "Dispositivos",
-            subtitle: "Dispositivos Bluetooth e a bateria, enquanto um está conectado",
+            subtitle: "Dispositivos Bluetooth e controles conectados, com a bateria",
             control: Control::Ordered,
         },
         Row {

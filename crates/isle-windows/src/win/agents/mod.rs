@@ -148,12 +148,7 @@ impl App {
                     service.resolve(&id, answer);
                 }
             }
-            Ask::Show(window) => unsafe {
-                if IsIconic(window).as_bool() {
-                    let _ = ShowWindow(window, SW_RESTORE);
-                }
-                let _ = SetForegroundWindow(window);
-            },
+            Ask::Show(window) => bring_forward(window),
             Ask::Settings => self.open_settings(),
             Ask::Ok => {}
         }
@@ -274,7 +269,7 @@ impl App {
             Alert {
                 key: "agent",
                 id,
-                lead: Lead::Icon(agents::agent_icon(&event.provider)),
+                lead: lead(&event.provider),
                 title: words.title,
                 title_lines: 2,
                 subtitle: words.subtitle,
@@ -299,7 +294,7 @@ impl App {
                     crate::motion::IconMotion::Bounce
                 }),
                 id,
-                lead: Lead::Icon(agents::agent_icon(&event.provider)),
+                lead: lead(&event.provider),
                 title: words.title,
                 subtitle: words.subtitle,
                 tone: Some(agents::agent_tone(&event.provider)),
@@ -361,7 +356,7 @@ impl App {
             Alert {
                 key: ASK_KEY,
                 id: request.id,
-                lead: Lead::Icon(agents::agent_icon(&request.provider)),
+                lead: lead(&request.provider),
                 title: words.title,
                 subtitle: words.subtitle,
                 tone: Some(crate::look::ORANGE),
@@ -665,5 +660,45 @@ unsafe extern "system" fn listed(window: HWND, list: LPARAM) -> BOOL {
         GetWindowThreadProcessId(window, Some(&mut pid));
         windows.push((window, pid, String::from_utf16_lossy(&title[..length])));
         TRUE
+    }
+}
+
+/// Brings `window` to the front even though Isle is not the program in front: Windows refuses a plain
+/// `SetForegroundWindow` then (the window only blinks in the taskbar). A tap of Alt and a link to the front
+/// window's input thread make Windows take the request.
+fn bring_forward(window: HWND) {
+    use windows::Win32::System::Threading::{AttachThreadInput, GetCurrentThreadId};
+    use windows::Win32::UI::Input::KeyboardAndMouse::{
+        KEYEVENTF_KEYUP, VK_MENU, keybd_event,
+    };
+    use windows::Win32::UI::WindowsAndMessaging::BringWindowToTop;
+    unsafe {
+        if IsIconic(window).as_bool() {
+            let _ = ShowWindow(window, SW_RESTORE);
+        }
+        let front = GetForegroundWindow();
+        let ours = GetCurrentThreadId();
+        let theirs = if front.0.is_null() {
+            0
+        } else {
+            GetWindowThreadProcessId(front, None)
+        };
+        let linked = theirs != 0 && theirs != ours && AttachThreadInput(ours, theirs, true).as_bool();
+        keybd_event(VK_MENU.0 as u8, 0, Default::default(), 0);
+        keybd_event(VK_MENU.0 as u8, 0, KEYEVENTF_KEYUP, 0);
+        let _ = BringWindowToTop(window);
+        let _ = SetForegroundWindow(window);
+        if linked {
+            let _ = AttachThreadInput(ours, theirs, false);
+        }
+    }
+}
+
+/// Who brings an AI's words: Pedrisco if he is the assistant, else the AI's own mark.
+fn lead(provider: &str) -> Lead {
+    if super::decision::is_pedrisco() {
+        Lead::Bot
+    } else {
+        Lead::Icon(agents::agent_icon(provider))
     }
 }

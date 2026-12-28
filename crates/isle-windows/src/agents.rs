@@ -300,7 +300,7 @@ pub fn done_words(event: &Event) -> Words {
             summary
         },
         subtitle: format!(
-            "{} finished",
+            "{} terminou",
             joined(&[&event.project, app(&event.provider)], " · ")
         ),
     }
@@ -740,7 +740,7 @@ mod tests {
         let done = done_words(&event("done", "Fixed the build. Then more."));
         assert_eq!(
             (done.title.as_str(), done.subtitle.as_str()),
-            ("Fixed the build.", "isle · Claude Code finished")
+            ("Fixed the build.", "isle · Claude Code terminou")
         );
         assert_eq!(done_words(&event("done", "")).title, "Concluído");
         let request = Request {

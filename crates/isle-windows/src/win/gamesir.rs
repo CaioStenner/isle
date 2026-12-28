@@ -24,7 +24,8 @@ use windows::core::HSTRING;
 
 const VID: u16 = 0x3537;
 /// The pads that answer it: the Nova 2 (1098), the Nova Vision receiver (10BD), and the others BatteryHub lists.
-const PADS: [u16; 7] = [0x1098, 0x10BD, 0x100F, 0x1040, 0x1141, 0x105A, 0x10BE];
+/// Not 1040: Caio's Nova Lite receivers never answer it (see `gamesir_pads`).
+const PADS: [u16; 6] = [0x1098, 0x10BD, 0x100F, 0x1141, 0x105A, 0x10BE];
 /// Of those, the ones whose level byte has the charging flag in bit 7.
 const BIT7_PADS: [u16; 3] = [0x1141, 0x105A, 0x10BE];
 const PAGE: u16 = 0xFF7A;
@@ -136,7 +137,7 @@ unsafe fn converse(device: HANDLE, event: HANDLE, bit7: bool) -> Option<Reading>
 }
 
 /// Waits for the pending call in `overlapped` for up to `limit`; cancelled if it does not finish.
-unsafe fn wait(device: HANDLE, event: HANDLE, overlapped: &mut OVERLAPPED, limit: Duration) -> bool {
+pub(super) unsafe fn wait(device: HANDLE, event: HANDLE, overlapped: &mut OVERLAPPED, limit: Duration) -> bool {
     unsafe {
         if WaitForSingleObject(event, limit.as_millis() as u32) != WAIT_OBJECT_0 {
             let _ = CancelIoEx(device, Some(overlapped));

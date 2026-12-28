@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zickrian
 
-//! A second icon in the notification area while a game controller is connected: a gamepad in the taskbar's own
-//! colour, its tooltip each controller with its battery. It sends what Isle's icon sends (a click opens the island,
-//! a right-click its menu), and goes away with the last controller.
+//! A gamepad in the notification area for each of the first two game controllers connected, and one for any more, in
+//! the taskbar's own colour. Each sends what Isle's icon sends (a click opens the island,
+//! a right-click its menu).
 
 use windows::Win32::Foundation::{COLORREF, HWND, RECT};
 use windows::Win32::Graphics::Gdi::{
@@ -21,17 +21,46 @@ use windows::Win32::UI::WindowsAndMessaging::{CreateIconIndirect, DestroyIcon, H
 use windows::core::w;
 
 use super::tray::{TRAY_MESSAGE, taskbar_scale};
-use crate::devices::{Device, device_icon};
+use crate::devices::Device;
 
-const ICON_ID: u32 = 2;
+/// The first two controllers' icons, and the others' (3 is Pedrisco's).
+const ICON_IDS: [u32; 3] = [2, 4, 5];
 /// The gamepad in Windows' icon fonts (Segoe Fluent Icons, and Segoe MDL2 Assets on Windows 10).
 const GAMEPAD: u16 = 0xE7FC;
 
 /// What the icon was drawn for: its side in pixels, and whether the taskbar is light.
 type Drawn = (i32, bool);
 
-pub struct PadTray {
+pub struct PadTrays([PadTray; 3]);
+
+impl PadTrays {
+    pub fn new(hwnd: HWND) -> Self {
+        Self(ICON_IDS.map(|id| PadTray::new(hwnd, id)))
+    }
+
+    /// The devices are these: an icon for each of the first two controllers, and one for any more.
+    pub fn show(&mut self, devices: &[Device]) {
+        let pads: Vec<Device> = devices.iter().filter(|device| device.is_pad()).cloned().collect();
+        let mut left = &pads[..];
+        for (tray, most) in self.0.iter_mut().zip([1, 1, usize::MAX]) {
+            let (here, rest) = left.split_at(most.min(left.len()));
+            tray.show(tip(here));
+            left = rest;
+        }
+    }
+
+    pub fn add(&mut self) {
+        self.0.iter_mut().for_each(PadTray::add);
+    }
+
+    pub fn refresh(&mut self) {
+        self.0.iter_mut().for_each(PadTray::refresh);
+    }
+}
+
+struct PadTray {
     hwnd: HWND,
+    id: u32,
     /// The tooltip shown, while the icon is.
     tip: Option<String>,
     icon: HICON,
@@ -39,18 +68,18 @@ pub struct PadTray {
 }
 
 impl PadTray {
-    pub fn new(hwnd: HWND) -> Self {
+    fn new(hwnd: HWND, id: u32) -> Self {
         Self {
             hwnd,
+            id,
             tip: None,
             icon: HICON::default(),
             drawn: (0, false),
         }
     }
 
-    /// The connected devices are these: the icon there while one is a controller, its tooltip as they say.
-    pub fn show(&mut self, devices: &[Device]) {
-        let tip = tip(devices);
+    /// The icon there while it has a `tip`.
+    fn show(&mut self, tip: Option<String>) {
         if tip == self.tip {
             return;
         }
@@ -58,7 +87,10 @@ impl PadTray {
         self.tip = tip;
         match (was, self.tip.is_some()) {
             (false, true) => self.add(),
-            (true, true) => self.send(NIF_TIP | NIF_SHOWTIP),
+            (true, true) => {
+                self.send(NIF_TIP | NIF_SHOWTIP);
+            }
+            (false, false) => {}
             _ => unsafe {
                 let _ = Shell_NotifyIconW(NIM_DELETE, &self.data());
             },
@@ -119,7 +151,7 @@ impl PadTray {
         let mut data = NOTIFYICONDATAW {
             cbSize: size_of::<NOTIFYICONDATAW>() as u32,
             hWnd: self.hwnd,
-            uID: ICON_ID,
+            uID: self.id,
             uCallbackMessage: TRAY_MESSAGE,
             hIcon: self.icon,
             ..Default::default()
@@ -151,10 +183,10 @@ impl Drop for PadTray {
 fn tip(devices: &[Device]) -> Option<String> {
     let lines: Vec<String> = devices
         .iter()
-        .filter(|device| device.icon == device_icon("input-gaming"))
+        .filter(|device| device.is_pad())
         .map(|pad| match pad.battery {
             Some(level) => format!("{}: {level}% de bateria", pad.name),
-            None => format!("{}: conectado", pad.name),
+            None => pad.name.clone(),
         })
         .collect();
     (!lines.is_empty()).then(|| lines.join("\n"))
@@ -242,7 +274,8 @@ fn gamepad(side: i32, light: bool) -> Option<HICON> {
         let pixels = std::slice::from_raw_parts_mut(bits.cast::<u32>(), (side * side) as usize);
         let ink = if light { 0 } else { 0x00FF_FFFF };
         for pixel in pixels.iter_mut() {
-            *pixel = ((*pixel & 0xFF) << 24) | ink;
+            let opacity = *pixel & 0xFF;
+            *pixel = (opacity << 24) | ink;
         }
         SelectObject(dc, old_font);
         SelectObject(dc, old_bitmap);
@@ -273,6 +306,7 @@ fn fluent() -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::devices::device_icon;
 
     fn device(name: &str, icon: &'static str, battery: Option<u8>) -> Device {
         Device {
@@ -295,7 +329,7 @@ mod tests {
                 device("Controle 1", pad, Some(85)),
                 device("Controle 2", pad, None)
             ]),
-            Some("Controle 1: 85% de bateria\nControle 2: conectado".into())
+            Some("Controle 1: 85% de bateria\nControle 2".into())
         );
     }
 

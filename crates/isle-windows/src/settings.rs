@@ -150,7 +150,7 @@ pub struct Settings {
     pub world_clocks: bool,
     /// The Apps page, timing the application in front (GNOME's `app-usage`); off, nothing is timed.
     pub app_usage: bool,
-    /// The Devices page, while a Bluetooth device is connected (`devices-page`).
+    /// The Devices page, also with nothing connected (`devices-page`).
     pub devices_page: bool,
     /// The dots on the closed island while the camera or the microphone is in use (`privacy-indicators`).
     pub privacy_indicators: bool,

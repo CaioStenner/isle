@@ -61,6 +61,8 @@ pub enum Lead {
     /// An app's own colour logo (a notification's app, by its id), standing alone at APP_ICON with no badge, as
     /// GNOME's colour app icons do (peek.js's `appIcon`).
     App(String),
+    /// The assistant itself, with no badge: Pedrisco bringing what an AI says.
+    Bot,
 }
 
 /// A song's alert's picture: its cover, the player's logo while the cover is not in, or the cover fading in over the
@@ -613,6 +615,12 @@ fn badge(
         (Lead::App(_), Some(logo)) => {
             super::pages::notifications::draw_logo(cx.context, logo, x, y, badge, cx.alpha);
         }
+        (Lead::Bot, _) => {
+            let middle = (x + badge / 2.0, y + badge / 2.0);
+            posed(cx, alert, middle, 1.0, |cx| {
+                super::decision::still_bot(cx, super::pages::Rect::new(x, y, badge, badge), badge)
+            });
+        }
         (
             Lead::Ring {
                 icon, size, level, ..
@@ -663,7 +671,7 @@ fn badge(
                 | Lead::Ring { icon: name, .. }
                 | Lead::Gauge { icon: name, .. } => name,
                 Lead::Song { .. } | Lead::Volume(_) => "isle-music",
-                Lead::App(_) => "isle-info-symbolic",
+                Lead::App(_) | Lead::Bot => "isle-info-symbolic",
             };
             let size = cx.px(BADGE_ICON);
             let (ix, iy) = (x + (badge - size) / 2.0, y + (badge - size) / 2.0);

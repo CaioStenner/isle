@@ -167,6 +167,42 @@ pub struct Device {
     pub battery: Option<u8>,
 }
 
+impl Device {
+    /// GameSir pad `number` (from 1), on its receiver.
+    pub fn gamesir(number: usize) -> Self {
+        Self {
+            id: format!("gamesir:{number}"),
+            name: String::new(),
+            icon: device_icon("input-gaming"),
+            battery: None,
+        }
+    }
+
+    pub fn is_pad(&self) -> bool {
+        self.icon == device_icon("input-gaming")
+    }
+}
+
+/// Names the game controllers by what they work as, which is what the GameSir pads change with the way they connect:
+/// an Xbox one on a receiver (or a cable), a PS4 one over Bluetooth, where it calls itself "Wireless Controller".
+/// Several of a kind are numbered. Any other keeps the name Bluetooth gives it.
+pub fn name_pads(devices: &mut [Device]) {
+    for kind in ["Controle Xbox", "Controle PS4"] {
+        let mut pads: Vec<&mut Device> = devices
+            .iter_mut()
+            .filter(|device| {
+                let ours = device.id.starts_with("gamesir:") || device.id.starts_with("xinput:");
+                let ps4 = !ours && device.name.eq_ignore_ascii_case("Wireless Controller");
+                device.is_pad() && if kind == "Controle PS4" { ps4 } else { ours }
+            })
+            .collect();
+        let several = pads.len() > 1;
+        for (number, pad) in (1..).zip(&mut pads) {
+            pad.name = if several { format!("{kind} {number}") } else { kind.into() };
+        }
+    }
+}
+
 /// What is worth telling of a device.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Event {
@@ -619,6 +655,36 @@ mod tests {
         );
         // No battery: nothing.
         assert_eq!(power.reading(300_000, None), None);
+    }
+
+    #[test]
+    fn pads_are_named_by_how_they_connect() {
+        let bluetooth = |id: &str, name: &str| Device {
+            id: id.into(),
+            name: name.into(),
+            icon: device_icon("input-gaming"),
+            battery: None,
+        };
+        let names = |mut devices: Vec<Device>| {
+            name_pads(&mut devices);
+            devices.into_iter().map(|device| device.name).collect::<Vec<_>>()
+        };
+        assert_eq!(
+            names(vec![bluetooth("{a}", "Wireless Controller"), Device::gamesir(2)]),
+            ["Controle PS4", "Controle Xbox"]
+        );
+        assert_eq!(
+            names(vec![
+                bluetooth("{a}", "Wireless Controller"),
+                bluetooth("{b}", "Wireless Controller"),
+                bluetooth("{c}", "Pro Controller"),
+            ]),
+            ["Controle PS4 1", "Controle PS4 2", "Pro Controller"]
+        );
+        assert_eq!(
+            names(vec![Device::gamesir(1), bluetooth("xinput:0", "")]),
+            ["Controle Xbox 1", "Controle Xbox 2"]
+        );
     }
 
     #[test]

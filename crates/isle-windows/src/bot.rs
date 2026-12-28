@@ -190,6 +190,12 @@ const MASCOT_IDS: [&str; 17] = [
     "watering-can",
 ];
 
+/// Pedrisco, stennerOS's mascot: not an outline with eyes but a picture (`Pose::pedrisco`). Its outline is only the
+/// room his body takes, the circle's: his horns, sprout and tail reach past it, the picture going this far (in body
+/// radii) to each side.
+pub const PEDRISCO: &str = "pedrisco";
+pub const PEDRISCO_HALF: f64 = 1.5;
+
 /// botMascots.js itself, as the GNOME extension ships it.
 static MASCOTS_JS: &str = include_str!("../../../gnome-extension/src/botMascots.js");
 
@@ -298,6 +304,12 @@ static SHAPES: LazyLock<Vec<Shape>> = LazyLock::new(|| {
         ),
     ];
     shapes.extend(mascots(MASCOTS_JS));
+    shapes.push(round(
+        PEDRISCO,
+        "Pedrisco",
+        WHOLE,
+        [1.0; SAMPLES],
+    ));
     shapes
 });
 
@@ -1343,6 +1355,7 @@ impl Bot {
             dark: self.palette.dark,
             parts: leaving.into_iter().chain(current).collect(),
             eyes: self.eyes(radius, &turn),
+            pedrisco: shapes()[self.goal].id == PEDRISCO,
         }
     }
 
@@ -1420,6 +1433,8 @@ pub struct Pose {
     /// Natural's parts to paint: the shape they belong to, their shades, how opaque (one going, one coming).
     pub parts: Vec<(usize, Vec<Shades>, f64)>,
     pub eyes: [EyePose; 2],
+    /// Pedrisco's picture instead of the body and the eyes.
+    pub pedrisco: bool,
 }
 
 /// One eye as drawn (`_eye`): at `centre`, turned by `roll`, narrowed by `scale`, then tilted by `tilt`; `w` by `h`,
@@ -1547,7 +1562,9 @@ mod tests {
             "circle", "pebble", "squircle", "capsule", "cloud", "hexagon", "drop", "ghost",
         ];
         assert_eq!(&ids[..8], round);
-        assert_eq!(&ids[8..], MASCOT_IDS);
+        assert_eq!(ids[8..ids.len() - 1], MASCOT_IDS);
+        // GNOME has no Pedrisco: he comes last.
+        assert_eq!(ids.last(), Some(&PEDRISCO));
         for shape in shapes() {
             assert_eq!(shape.outline.len(), 2 * SAMPLES, "{}", shape.id);
             assert!(shape.outline.iter().all(|v| v.is_finite()), "{}", shape.id);
@@ -1570,6 +1587,15 @@ mod tests {
         assert_eq!(shape("witch-hat").label, "Chapéu de bruxa");
         assert_eq!(shape("star").natural.as_ref().unwrap().parts.len(), 0);
         assert_eq!(shape("no-such").id, "circle");
+    }
+
+    #[test]
+    fn pedrisco_is_a_picture_as_big_as_the_circle() {
+        let bot = |shape| Bot::new(shape, palette_for("cloud", "match", shape));
+        assert!(bot(PEDRISCO).pose(100.0).pedrisco && !bot("cat").pose(100.0).pedrisco);
+        assert_eq!(bot(PEDRISCO).bounds(100.0), bot("circle").bounds(100.0));
+        // What reaches past his box stays near it.
+        assert!(PEDRISCO_HALF * HEAD < 0.5 + 1.1 * ROOM);
     }
 
     #[test]

@@ -4,7 +4,7 @@
 use std::cell::RefCell;
 
 use windows::Win32::Graphics::Direct2D::Common::{
-    D2D_RECT_F, D2D_SIZE_F, D2D1_BEZIER_SEGMENT, D2D1_COLOR_F, D2D1_FIGURE_BEGIN_FILLED,
+    D2D_RECT_F, D2D_SIZE_F, D2D_SIZE_U, D2D1_ALPHA_MODE_PREMULTIPLIED, D2D1_BEZIER_SEGMENT, D2D1_PIXEL_FORMAT, D2D1_COLOR_F, D2D1_FIGURE_BEGIN_FILLED,
     D2D1_FIGURE_END_CLOSED, D2D1_FIGURE_END_OPEN, D2D1_FILL_MODE_WINDING, D2D1_GRADIENT_STOP,
 };
 use windows::Win32::Graphics::Direct2D::{
@@ -12,15 +12,17 @@ use windows::Win32::Graphics::Direct2D::{
     D2D1_BRUSH_PROPERTIES, D2D1_CAP_STYLE_ROUND, D2D1_ELLIPSE, D2D1_EXTEND_MODE_CLAMP,
     D2D1_GAMMA_2_2, D2D1_LAYER_OPTIONS1_NONE, D2D1_LAYER_PARAMETERS1,
     D2D1_LINEAR_GRADIENT_BRUSH_PROPERTIES, D2D1_RADIAL_GRADIENT_BRUSH_PROPERTIES,
-    D2D1_ROUNDED_RECT, D2D1_STROKE_STYLE_PROPERTIES1, D2D1_SWEEP_DIRECTION_CLOCKWISE,
+    D2D1_BITMAP_OPTIONS_NONE, D2D1_BITMAP_PROPERTIES1, D2D1_INTERPOLATION_MODE_HIGH_QUALITY_CUBIC,
+    D2D1_INTERPOLATION_MODE_NEAREST_NEIGHBOR, D2D1_ROUNDED_RECT, D2D1_STROKE_STYLE_PROPERTIES1, ID2D1Bitmap1, ID2D1Device, D2D1_SWEEP_DIRECTION_CLOCKWISE,
     ID2D1DeviceContext5, ID2D1Factory1, ID2D1Geometry, ID2D1GradientStopCollection,
     ID2D1PathGeometry, ID2D1RenderTarget, ID2D1StrokeStyle1,
 };
+use windows::Win32::Graphics::Dxgi::Common::DXGI_FORMAT_B8G8R8A8_UNORM;
 use windows::core::{Interface, Result};
 use windows_numerics::{Matrix3x2, Vector2};
 
 use super::pages::{Cx, Rect};
-use crate::bot::{Badge, Bot, EyePose, Glyph, Icon, Pose, SAMPLES, Shades, shapes};
+use crate::bot::{Badge, Bot, EyePose, Glyph, Icon, PEDRISCO_HALF, Pose, SAMPLES, Shades, shapes};
 
 /// Gradients kept between frames, by their stops; past this many the oldest goes.
 const KEPT: usize = 24;
@@ -32,6 +34,8 @@ struct Kept {
     gradients: Vec<([u32; 12], ID2D1GradientStopCollection)>,
     round: Option<ID2D1StrokeStyle1>,
     outline: Option<(Vec<u32>, ID2D1PathGeometry)>,
+    /// Pedrisco's picture, and the device it is on.
+    pedrisco: Option<(ID2D1Device, ID2D1Bitmap1)>,
 }
 
 thread_local! {
@@ -164,6 +168,11 @@ fn paint(context: &ID2D1DeviceContext5, pose: &Pose, place: Matrix3x2) -> Result
             * place
             * before;
         context.SetTransform(&body);
+        if pose.pedrisco {
+            let drawn = paint_pedrisco(context, pose, &body);
+            context.SetTransform(&before);
+            return drawn;
+        }
         let drawn = paint_body(context, pose).and_then(|()| {
             for eye in &pose.eyes {
                 paint_eye(context, body, eye, pose.eye_color)?;
@@ -173,6 +182,74 @@ fn paint(context: &ID2D1DeviceContext5, pose: &Pose, place: Matrix3x2) -> Result
         context.SetTransform(&before);
         drawn
     }
+}
+
+/// Pedrisco's picture where the body would be (`assets/pedrisco-64.bgra`: 64 x 64, B, G, R, A).
+fn paint_pedrisco(context: &ID2D1DeviceContext5, pose: &Pose, place: &Matrix3x2) -> Result<()> {
+    const SIDE: u32 = 64;
+    static PIXELS: &[u8] = include_bytes!("../../assets/pedrisco-64.bgra");
+    unsafe {
+        let device = context.GetDevice()?;
+        let kept = KEPT_FOR.with(|k| {
+            let kept = k.borrow();
+            let (on, bitmap) = kept.pedrisco.as_ref()?;
+            (*on == device).then(|| bitmap.clone())
+        });
+        let bitmap = match kept {
+            Some(bitmap) => bitmap,
+            None => {
+                let (pixels, _) = PIXELS.as_chunks::<4>();
+                let premultiplied: Vec<u8> = pixels
+                    .iter()
+                    .flat_map(|&[b, g, r, a]| {
+                        let part = |v: u8| ((u16::from(v) * u16::from(a) + 127) / 255) as u8;
+                        [part(b), part(g), part(r), a]
+                    })
+                    .collect();
+                let bitmap = context.CreateBitmap(
+                    D2D_SIZE_U {
+                        width: SIDE,
+                        height: SIDE,
+                    },
+                    Some(premultiplied.as_ptr().cast()),
+                    SIDE * 4,
+                    &D2D1_BITMAP_PROPERTIES1 {
+                        pixelFormat: D2D1_PIXEL_FORMAT {
+                            format: DXGI_FORMAT_B8G8R8A8_UNORM,
+                            alphaMode: D2D1_ALPHA_MODE_PREMULTIPLIED,
+                        },
+                        dpiX: 96.0,
+                        dpiY: 96.0,
+                        bitmapOptions: D2D1_BITMAP_OPTIONS_NONE,
+                        colorContext: std::mem::ManuallyDrop::new(None),
+                    },
+                )?;
+                KEPT_FOR.with(|k| k.borrow_mut().pedrisco = Some((device, bitmap.clone())));
+                bitmap
+            }
+        };
+        let half = pose.radius * PEDRISCO_HALF;
+        // Large, its pixels stay square; small, they are blended.
+        let shown = 2.0 * half * f64::from(place.m11.abs());
+        context.DrawBitmap(
+            &bitmap,
+            Some(&D2D_RECT_F {
+                left: -half as f32,
+                top: -half as f32,
+                right: half as f32,
+                bottom: half as f32,
+            }),
+            1.0,
+            if shown >= 2.0 * f64::from(SIDE) {
+                D2D1_INTERPOLATION_MODE_NEAREST_NEIGHBOR
+            } else {
+                D2D1_INTERPOLATION_MODE_HIGH_QUALITY_CUBIC
+            },
+            None,
+            None,
+        );
+    }
+    Ok(())
 }
 
 /// The body's outline, a smooth curve through its points (`_trace`), kept while its points stay the same.

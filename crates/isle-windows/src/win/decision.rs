@@ -538,6 +538,11 @@ pub fn set_bot_look(settings: &crate::settings::Settings) {
     BOT.with(|bot| *bot.borrow_mut() = Some(icon));
 }
 
+/// Whether Pedrisco is the assistant: then he also brings what the AIs say (`agents`).
+pub fn is_pedrisco() -> bool {
+    BOT.with(|bot| bot.borrow().as_ref().is_some_and(|icon| icon.bot.pose(1.0).pedrisco))
+}
+
 /// The assistant as it looks in Settings, still, its body `body` pixels in the square `rect`: the closed island's
 /// sign that it works on a request (compact.js's `_assistant`). Nothing before Settings were read.
 pub fn still_bot(cx: &Cx, rect: Rect, body: f64) {

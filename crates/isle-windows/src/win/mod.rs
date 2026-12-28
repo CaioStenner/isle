@@ -23,7 +23,9 @@ mod devices;
 mod field;
 mod focus;
 mod fullscreen;
+mod ds4;
 mod gamesir;
+mod gamesir_pads;
 mod glass;
 mod graphics;
 mod http;
@@ -35,6 +37,7 @@ mod media;
 mod notifications;
 mod osd;
 mod pad_tray;
+mod pedrisco_tray;
 mod pages;
 mod paint;
 mod paths;
@@ -157,6 +160,8 @@ const TRIM_MS: u32 = 10_000;
 /// meanwhile, as GNOME's does (controller.js's hover wait).
 const OPEN_TIMER: usize = 94;
 const CAPTURE_TIMER: usize = 95;
+/// Whether the Stenner Agent app runs, for Pedrisco's icon (`pedrisco_tray`).
+const AGENT_TIMER: usize = 89;
 /// The pointer on the small tab this long opens the island (GNOME's TAB_REST_MS): one only passing by goes on.
 const TAB_TIMER: usize = 97;
 const TAB_REST_MS: u32 = 100;
@@ -212,8 +217,10 @@ struct App {
     graphics: Graphics,
     island: Island,
     tray: Tray,
-    /// The gamepad beside it, while a controller is connected.
-    pad_tray: pad_tray::PadTray,
+    /// The gamepads beside it, one for each GameSir pad and one for any other controllers.
+    pad_tray: pad_tray::PadTrays,
+    /// Pedrisco's icon, which opens the Stenner Agent app.
+    pedrisco_tray: pedrisco_tray::PedriscoTray,
     fullscreen: fullscreen::Fullscreen,
     media: media::Media,
     timer: Timer,
@@ -508,7 +515,8 @@ unsafe fn start() -> windows::core::Result<App> {
         graphics,
         island,
         tray,
-        pad_tray: pad_tray::PadTray::new(hwnd),
+        pad_tray: pad_tray::PadTrays::new(hwnd),
+        pedrisco_tray: pedrisco_tray::PedriscoTray::new(hwnd),
         fullscreen,
         media,
         timer,
@@ -563,6 +571,10 @@ unsafe fn start() -> windows::core::Result<App> {
         saver,
         _queue: queue,
     };
+    app.pedrisco_tray.follow_agent();
+    unsafe {
+        SetTimer(Some(hwnd), AGENT_TIMER, pedrisco_tray::LOOK_MS, None);
+    }
     app.follow_fullscreen();
     app.follow_monitor();
     app.follow_top();
@@ -1345,6 +1357,10 @@ impl App {
                 self.apps_timer(wparam.0);
                 done
             }
+            WM_TIMER if wparam.0 == AGENT_TIMER => {
+                self.pedrisco_tray.follow_agent();
+                done
+            }
             WM_TIMER if devices::TIMERS.contains(&wparam.0) => {
                 self.devices_timer(wparam.0);
                 done
@@ -1563,6 +1579,13 @@ impl App {
             TRAY_MESSAGE => {
                 // Version 4: the event in the low word of lParam.
                 let event = (lparam.0 & 0xFFFF) as u32;
+                // Pedrisco's icon only opens the Stenner Agent app, on a click.
+                if ((lparam.0 >> 16) & 0xFFFF) as u32 == pedrisco_tray::ICON_ID {
+                    if event == windows::Win32::UI::WindowsAndMessaging::WM_LBUTTONUP {
+                        pedrisco_tray::open_agent();
+                    }
+                    return done;
+                }
                 match event {
                     windows::Win32::UI::WindowsAndMessaging::WM_LBUTTONUP => {
                         if self.island.state == State::Open {
@@ -1688,6 +1711,7 @@ impl App {
                 self.replace();
                 self.tray.refresh();
                 self.pad_tray.refresh();
+                self.pedrisco_tray.refresh();
                 // A game changing the display's mode, or a display gone: full screen and the top asked again.
                 self.follow_fullscreen();
                 self.follow_top();
@@ -1700,6 +1724,7 @@ impl App {
                 // animation effects, the accent colour, a contrast theme, or the work area.
                 self.tray.refresh();
                 self.pad_tray.refresh();
+                self.pedrisco_tray.refresh();
                 theme::menus_again();
                 let restyle = theme::follow_looks();
                 if theme::text_size_changed() {
@@ -1730,8 +1755,10 @@ impl App {
                 // registered again.
                 self.tray.refresh();
                 self.pad_tray.refresh();
+                self.pedrisco_tray.refresh();
                 self.tray.add();
                 self.pad_tray.add();
+                self.pedrisco_tray.again();
                 self.fullscreen.again();
                 self.space.again();
                 done

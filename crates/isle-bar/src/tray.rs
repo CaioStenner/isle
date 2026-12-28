@@ -45,6 +45,11 @@ impl Icon {
         self.guid == Some([0xdc, 0xe2, 0x82, 0xba, 0x05, 0xf4, 0xad, 0x47, 0xb0, 0x32, 0xcf, 0x0f, 0xaa, 0x0e, 0x39, 0x33])
     }
 
+    /// One of Isle's controller icons (ids 2, 4 and 5 of its window), there only while a controller is connected.
+    pub fn is_pad(&self) -> bool {
+        matches!(self.id, 2 | 4 | 5) && made_by_isle(self.window)
+    }
+
     /// What tells its hop from the others'.
     pub fn key(&self) -> isize {
         -(self.window * 31 + self.id as isize + 1000)
@@ -485,5 +490,22 @@ mod tests {
             click_messages(&icons[0], true, false, (5, 6)),
             [(place, id | 0x204), (place, id | 0x205), (place, id | 0x7b)]
         );
+    }
+}
+
+/// Whether `window` belongs to a running `isle.exe`.
+fn made_by_isle(window: isize) -> bool {
+    use windows::Win32::System::Threading::{OpenProcess, PROCESS_NAME_FORMAT, PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW};
+    use windows::Win32::UI::WindowsAndMessaging::GetWindowThreadProcessId;
+    use windows::core::PWSTR;
+    unsafe {
+        let mut pid = 0u32;
+        GetWindowThreadProcessId(HWND(window as *mut c_void), Some(&mut pid));
+        let Ok(process) = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid) else { return false };
+        let mut buffer = [0u16; 520];
+        let mut size = buffer.len() as u32;
+        let ok = QueryFullProcessImageNameW(process, PROCESS_NAME_FORMAT(0), PWSTR(buffer.as_mut_ptr()), &mut size).is_ok();
+        let _ = windows::Win32::Foundation::CloseHandle(process);
+        ok && String::from_utf16_lossy(&buffer[..size as usize]).to_lowercase().ends_with("\\isle.exe")
     }
 }

@@ -111,6 +111,8 @@ mod bar {
     const CALENDAR: u8 = b'N';
     /// Not a panel: the place of Windows Security's shield, beside the network and the sound.
     const SHIELD: u8 = 1;
+    /// Nor is this: the place of the controllers' icons (Isle's), beside the network, only while one is connected.
+    const CONTROLS: u8 = 3;
     /// Nor is this: the arrow that shows the icons beside the clock and puts them away.
     const ARROW: u8 = 2;
     /// How long those stay out once the pointer has left the bar, in seconds.
@@ -216,6 +218,7 @@ mod bar {
         tray_box: Option<RECT>,
         head: i32,
         shield: Option<crate::tray::Icon>,
+        pads: Vec<crate::tray::Icon>,
         clock: String,
         battery: String,
         date: String,
@@ -301,6 +304,7 @@ mod bar {
                     tray_box: None,
                     head: 0,
                     shield: None,
+                    pads: Vec::new(),
                     clock: String::new(),
                     battery: String::new(),
                     date: String::new(),
@@ -814,7 +818,7 @@ mod bar {
             };
             // A double click is only for the icons beside the clock.
             if let Target::Tray(key) = target {
-                let icon = state.tray.iter().chain(&state.shield).find(|icon| icon.key() == key)?;
+                let icon = state.tray.iter().chain(&state.shield).chain(&state.pads).find(|icon| icon.key() == key)?;
                 crate::tray::click(icon, button == WM_RBUTTONUP, button == WM_LBUTTONDBLCLK);
                 return None;
             }
@@ -1138,6 +1142,7 @@ mod bar {
             })
             .collect();
         let (mut shield, tray): (Vec<_>, Vec<_>) = crate::tray::icons().into_iter().partition(|icon| icon.is_shield());
+        let (pads, tray): (Vec<_>, Vec<_>) = tray.into_iter().partition(|icon| icon.is_pad());
         let signs = crate::quick::read();
         STATE.with(|s| {
             let mut guard = s.borrow_mut();
@@ -1172,6 +1177,7 @@ mod bar {
             }
             state.tray_out = state.tray_out.filter(|away| away.elapsed().as_secs() < OUT);
             state.shield = shield.pop();
+            state.pads = pads;
             state.clock = clock_text();
             state.battery = battery_text();
             state.date = date_text();
@@ -1754,6 +1760,7 @@ mod bar {
                 (state.battery.clone(), 0x00f0_f1f4, None),
                 (state.ram.clone(), 0x00c4_c6cc, None),
                 (state.shield.iter().map(|_| ' ').collect(), 0, Some(SHIELD)),
+                (state.pads.iter().map(|_| ' ').collect(), 0, Some(CONTROLS)),
                 (state.signs.iter().map(|sign| sign.glyph).collect(), 0x00f0_f1f4, Some(QUICK)),
                 (state.date.clone(), 0x00f0_f1f4, Some(CALENDAR)),
                 (state.clock.clone(), 0x00ff_ffff, Some(CALENDAR)),
@@ -1765,6 +1772,9 @@ mod bar {
                     // The space after the last glyph is not part of it.
                     let w = if panel == Some(SHIELD) {
                         px(state, SMALL)
+                    } else if panel == Some(CONTROLS) {
+                        let n = state.pads.len() as i32;
+                        n * px(state, SMALL) + (n - 1) * px(state, 4.0)
                     } else {
                         measure(&text).cx - if glyph { apart } else { 0 }
                     };
@@ -1773,7 +1783,7 @@ mod bar {
             }
             // The network and the sound go with the memory: closer to it, and with no line between.
             let together = px(state, 14.0);
-            let between = |panel: Option<u8>| if matches!(panel, Some(SHIELD | QUICK)) { together } else { divider * 2 + 1 };
+            let between = |panel: Option<u8>| if matches!(panel, Some(SHIELD | CONTROLS | QUICK)) { together } else { divider * 2 + 1 };
             let right_w: i32 = right.iter().map(|(_, _, w, _)| *w).sum::<i32>()
                 + right.iter().skip(1).map(|(_, _, _, panel)| between(*panel)).sum::<i32>();
             // The programs' icons, before the words.
@@ -1855,13 +1865,25 @@ mod bar {
             let mut signs_at = (0, 0);
             let mut arrow_at = (0, 0);
             let mut shield_x = 0;
+            let mut pads_x = 0;
             let mut inks = Vec::new();
             for (index, (text, color, w, panel)) in right.iter().enumerate() {
                 if index > 0 {
-                    if !matches!(panel, Some(SHIELD | QUICK)) {
+                    if !matches!(panel, Some(SHIELD | CONTROLS | QUICK)) {
                         dividers.push(x + divider);
                     }
                     x += between(*panel);
+                }
+                if *panel == Some(CONTROLS) {
+                    pads_x = x;
+                    let step = px(state, SMALL) + px(state, 4.0);
+                    let keys: Vec<isize> = state.pads.iter().map(|icon| icon.key()).collect();
+                    for (i, key) in keys.into_iter().enumerate() {
+                        let left = x + i as i32 * step;
+                        state.hits.push((left - px(state, 2.0), left + px(state, SMALL) + px(state, 2.0), Target::Tray(key)));
+                    }
+                    x += *w;
+                    continue;
                 }
                 if *panel == Some(SHIELD) {
                     shield_x = x;
@@ -1917,6 +1939,17 @@ mod bar {
                 }
                 // Not what is below the box.
                 (None, Some(_)) => None,
+                _ if !state.pads.is_empty() && {
+                    let step = px(state, SMALL) + px(state, 4.0);
+                    let at = state.pointer.0 as i32 - pads_x;
+                    at >= 0 && at < state.pads.len() as i32 * step && at % step < px(state, SMALL)
+                } => {
+                    let step = px(state, SMALL) + px(state, 4.0);
+                    let index = ((state.pointer.0 as i32 - pads_x) / step) as usize;
+                    let tip = state.pads.get(index).map(|icon| icon.tip.lines().next().unwrap_or_default()).unwrap_or_default();
+                    let tip = if tip.is_empty() { "Controle" } else { tip };
+                    Some((shortened(tip), (f64::from(pads_x + index as i32 * step), SMALL * scale)))
+                }
                 _ if state.shield.is_some() && (0..px(state, SMALL)).contains(&(state.pointer.0 as i32 - shield_x)) => {
                     let tip = state.shield.as_ref().map(|icon| icon.tip.lines().next().unwrap_or_default());
                     let tip = tip.filter(|tip| !tip.is_empty()).unwrap_or("Segurança do Windows");
@@ -1998,7 +2031,13 @@ mod bar {
             let box_middle = f64::from(box_y) + BOX * scale / 2.0;
             let boxed = state.tray[..shown].iter().zip(places).map(|(icon, left)| (icon, left, box_middle, false));
             let shield = state.shield.iter().map(|icon| (icon, f64::from(shield_x), f64::from(middle), bright));
-            for (icon, left, middle, bright) in boxed.chain(shield) {
+            let pad_step = px(state, SMALL) + px(state, 4.0);
+            let pads = state
+                .pads
+                .iter()
+                .enumerate()
+                .map(|(i, icon)| (icon, f64::from(pads_x + i as i32 * pad_step), f64::from(middle), bright));
+            for (icon, left, middle, bright) in boxed.chain(shield).chain(pads) {
                 if let Some(pictures) = &icon.pictures {
                     let picture = &pictures[usize::from(bright)];
                     canvas.picture(picture, left, middle - size / 2.0, size);

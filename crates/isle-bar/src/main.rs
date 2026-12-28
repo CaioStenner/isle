@@ -1252,6 +1252,11 @@ mod bar {
             if is_shell(&class_of(window)) {
                 return false;
             }
+            // Maximized is not full screen: with Windows' own taskbar hidden, a maximized window covers the whole
+            // display too, and the bar would vanish (and with it every app button).
+            if windows::Win32::UI::WindowsAndMessaging::IsZoomed(window).as_bool() {
+                return false;
+            }
             let mut info = MONITORINFO { cbSize: size_of::<MONITORINFO>() as u32, ..Default::default() };
             let mut rect = RECT::default();
             GetMonitorInfoW(MonitorFromPoint(POINT::default(), MONITOR_DEFAULTTOPRIMARY), &mut info).as_bool()

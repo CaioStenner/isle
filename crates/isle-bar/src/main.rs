@@ -866,9 +866,29 @@ mod bar {
                 if IsIconic(hwnd).as_bool() {
                     let _ = ShowWindow(hwnd, SW_RESTORE);
                 }
-                let _ = SetForegroundWindow(hwnd);
+                bring_forward(hwnd);
             },
             Some((Target::Tray(_), _)) | None => {}
+        }
+    }
+
+    /// Brings `window` to the front though the bar is not the program in front (Windows refuses a plain
+    /// `SetForegroundWindow` then): a tap of Alt and a link to the front window's input thread make it accept.
+    unsafe fn bring_forward(window: HWND) {
+        use windows::Win32::UI::Input::KeyboardAndMouse::{VK_MENU, keybd_event};
+        use windows::Win32::System::Threading::{AttachThreadInput, GetCurrentThreadId};
+        unsafe {
+            let front = GetForegroundWindow();
+            let ours = GetCurrentThreadId();
+            let theirs = if front.0.is_null() { 0 } else { GetWindowThreadProcessId(front, None) };
+            let linked = theirs != 0 && theirs != ours && AttachThreadInput(ours, theirs, true).as_bool();
+            keybd_event(VK_MENU.0 as u8, 0, Default::default(), 0);
+            keybd_event(VK_MENU.0 as u8, 0, KEYEVENTF_KEYUP, 0);
+            let _ = windows::Win32::UI::WindowsAndMessaging::BringWindowToTop(window);
+            let _ = SetForegroundWindow(window);
+            if linked {
+                let _ = AttachThreadInput(ours, theirs, false);
+            }
         }
     }
 

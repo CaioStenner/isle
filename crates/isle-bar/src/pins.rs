@@ -133,7 +133,18 @@ fn program(path: &str, app: Option<String>, frame: impl Fn() -> Option<String>, 
 
 /// Opened by Explorer, as from its own taskbar, and so without the bar's rights.
 pub fn open(target: &str) {
-    let _ = std::process::Command::new("explorer.exe").arg(target).spawn();
+    match std::process::Command::new("explorer.exe").arg(target).spawn() {
+        Ok(_) => log("explorer.exe iniciado"),
+        Err(e) => log(&format!("explorer.exe falhou: {e}")),
+    }
+}
+
+/// A line in `log.txt` beside the pins, to find out why a click did nothing.
+pub fn log(line: &str) {
+    use std::io::Write;
+    if let Ok(mut file) = fs::OpenOptions::new().create(true).append(true).open(folder().join("log.txt")) {
+        let _ = writeln!(file, "{line}");
+    }
 }
 
 pub fn folder() -> PathBuf {

@@ -859,10 +859,19 @@ mod bar {
             Some((Target::Panel(panel), _)) => open_panel(panel),
             Some((Target::Pin(_), _)) => {
                 if let Some(program) = target.and_then(|(target, _)| program_at(target)) {
+                    crate::pins::log(&format!("pin click: abrindo {}", program.target));
                     crate::pins::open(&program.target);
+                } else {
+                    crate::pins::log("pin click: sem programa para o alvo");
                 }
             }
             Some((Target::Window(hwnd), _)) => unsafe {
+                crate::pins::log(&format!("janela click: {:?} minimizada={}", hwnd.0, IsIconic(hwnd).as_bool()));
+                // Like Windows' own bar: the window already in front goes down.
+                if !IsIconic(hwnd).as_bool() && GetForegroundWindow() == hwnd {
+                    let _ = ShowWindow(hwnd, windows::Win32::UI::WindowsAndMessaging::SW_MINIMIZE);
+                    return;
+                }
                 if IsIconic(hwnd).as_bool() {
                     let _ = ShowWindow(hwnd, SW_RESTORE);
                 }
